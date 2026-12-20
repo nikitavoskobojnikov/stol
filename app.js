@@ -89,7 +89,23 @@ function startHost(code, hostId, name){
   if(hostTicker) clearInterval(hostTicker);
   hostTicker = setInterval(()=>{ if(hostRoom && mqttClient && mqttClient.connected) hostBroadcast(); }, 1500);
 }
+function removeJoinStatus(){ const el=document.getElementById('joinStatus'); if(el) el.remove(); clearInterval(window.__joinStatusTimer); window.__joinStatusTimer=null; }
+function showJoinStatus(code){
+  let el=document.getElementById('joinStatus');
+  if(!el){ el=document.createElement('div'); el.id='joinStatus'; el.className='joinStatus'; document.body.appendChild(el); }
+  clearInterval(window.__joinStatusTimer);
+  const tick=()=>{
+    if(!session || !document.getElementById('joinForm')){ removeJoinStatus(); return; }
+    const cs=mqttClient&&mqttClient._clients?mqttClient._clients:[];
+    const cn=cs.filter(c=>c.connected).length;
+    const inRoom=state&&state.players&&state.players.some(p=>p.id===session.id);
+    if(inRoom){ removeJoinStatus(); return; }
+    el.innerHTML='<b>Подключаюсь к комнате '+esc(code)+'…</b><br>Связь с серверами: '+cn+' / '+cs.length+'. '+(cn?'Жду ответа хозяина комнаты…':'Пробую соединиться…')+'<br><span class="muted small">Не входит дольше 10 секунд? Обнови страницу у хозяина и создайте новую комнату.</span>';
+  };
+  tick(); window.__joinStatusTimer=setInterval(tick,500);
+}
 function connectGuest(code){
+  showJoinStatus(code);
   if(hostTicker){clearInterval(hostTicker);hostTicker=null;} topics=baseTopics(code); hostRoom=null; state=null; lastSig='';
   if(mqttClient){ try{mqttClient.end(true)}catch{} }
   mqttClient=connectMultiMqtt('stolg_');
@@ -189,7 +205,8 @@ function renderHome(prefillCode){
 function stateSig(s){
   return JSON.stringify([s.phase, s.turn, s.die, s.winnerId, s.lastResult, s.game, s.dany, s.players.map(p=>[p.id,p.name,p.pos,p.score,p.connected]), s.pending && [s.pending.byId, s.pending.color, s.pending.deadline, s.pending.word]]);
 }
-function ingestState(s){
+function ingestState(s){ removeJoinStatus();
+
   state = s; const sig = stateSig(s);
   if (sig !== lastSig) { lastSig = sig; render(); }
   drawCanvasFromState(); updateTimer();
@@ -257,7 +274,7 @@ function turnHtml(){
   }
   if (state.phase === 'roll') {
     if (cur.id === session.id) return `<h2>Твой ход!</h2><p class="hint">Брось кубик: фишка пойдёт вперёд, клетка укажет цвет и способ объяснения.</p>${lastResultHtml()}<button class="btn primary big dice" data-act="roll">🎲 Бросить кубик</button>`;
-    return `<h2>Ход: ${esc(cur.name)}</h2><p class="hint">Ждём, пока ${esc(cur.name)} бросит кубик.</p>${lastResultHtml()}<button class="btn ghost small" data-act="skip">Пропустить ход</button>`;
+    return `<h2>Сейчас не твой ход</h2><p class="hint">Кубик бросает <b>${esc(cur.name)}</b>. Кнопка «Бросить кубик» — только на его экране.</p>${lastResultHtml()}${state.hostId===session.id ? '<button class="btn ghost small" data-act="skip">Пропустить ход</button>' : ''}`;
   }
   if (state.phase === 'explain' && state.pending) {
     const p = state.pending; const info = COLOR_INFO[p.color] || COLOR_INFO.blue; const mine = p.byId === session.id; const who = state.players.find(x=>x.id===p.byId);
@@ -266,7 +283,7 @@ function turnHtml(){
     const wordBlock = mine ? `<div class="wordCard ${p.color}"><div class="wordLabel">Твоё слово</div><div class="word">${esc(p.word || '…')}</div>${partsHtml}<p>${esc(info.hint)}</p></div>` : `<p class="waiting">${esc(who ? who.name : 'Игрок')} объясняет. Слушайте и угадывайте!</p>`;
     const canvasBlock = p.color === 'blue' ? `<div class="drawWrap"><canvas id="drawCanvas" class="drawCanvas" width="1000" height="600"></canvas>${mine ? '<div class="drawTools"><button class="btn small" data-act="drawClear">Очистить</button><button class="btn small" data-act="drawUndo">Отменить штрих</button></div>' : ''}</div>` : '';
     const answerBlock = mine ? `<div class="answerBtns"><button class="btn good" data-act="ok">✅ Угадали</button><button class="btn bad" data-act="fail">❌ Не угадали</button></div>` : '';
-    return `<div class="explainHead"><span class="colorPill ${p.color}">${info.emoji} ${esc(info.name)} · ${esc(info.action)}</span><span class="diceChip">🎲 ${state.die}</span><span class="timer">⏱ <span id="timerNum">60</span> с</span></div><div class="timerBarWrap"><div id="timerBar" class="timerBar" style="width:100%"></div></div>${wordBlock}${canvasBlock}${answerBlock}`;
+    return `<div class="explainHead"><span class="colorPill ${p.color}">${info.emoji} ${esc(info.name)} · ${esc(info.action)}</span><span class="diceChip">🎲 ${state.die}</span><span class="timer">⏱ <span id="timerNum">90</span> с</span></div><div class="timerBarWrap"><div id="timerBar" class="timerBar" style="width:100%"></div></div>${wordBlock}${canvasBlock}${answerBlock}`;
   }
   return '';
 }
