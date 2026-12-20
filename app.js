@@ -38,10 +38,33 @@ function baseTopics(code){ return {state:'stol2026/'+code+'/state', act:'stol202
 function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function hostStateFor(viewerId){ const r=hostRoom; return {code:r.code, hostId:r.hostId, game:r.game, phase:r.phase, turn:r.turn, die:r.die, winnerId:r.winnerId, players:r.players.map(p=>({id:p.id,name:p.name,pos:p.pos,score:p.score,connected:!r.away||!r.away[p.id]})), pending:r.pending?{byId:r.pending.byId,color:r.pending.color,deadline:r.pending.deadline,word:r.pending.byId===viewerId?r.pending.word:null}:null, lastResult:r.lastResult, draw:r.draw, board:r.board, finish:25, turnMs:90000, dany:r.dany?danyPublic(viewerId):null}; }
 const MEMORY_CARDS=[
-{id:'eye',emoji:'👁️',name:'глаз'},{id:'fire',emoji:'🔥',name:'огонь'},{id:'moon',emoji:'🌙',name:'луна'},{id:'wave',emoji:'🌊',name:'волна'},{id:'fish',emoji:'🐟',name:'рыба'},{id:'key',emoji:'🔑',name:'ключ'},{id:'door',emoji:'🚪',name:'дверь'},{id:'heart',emoji:'❤️',name:'сердце'},{id:'clock',emoji:'⏰',name:'часы'},{id:'tree',emoji:'🌳',name:'дерево'},{id:'rocket',emoji:'🚀',name:'ракета'},{id:'phone',emoji:'📞',name:'телефон'},{id:'cat',emoji:'🐈',name:'кот'},{id:'crown',emoji:'👑',name:'корона'},{id:'sword',emoji:'⚔️',name:'меч'},{id:'flower',emoji:'🌸',name:'цветок'},{id:'snow',emoji:'❄️',name:'снег'},{id:'candle',emoji:'🕯️',name:'свеча'},{id:'book',emoji:'📖',name:'книга'},{id:'plane',emoji:'✈️',name:'самолёт'},{id:'umbrella',emoji:'☂️',name:'зонт'},{id:'rainbow',emoji:'🌈',name:'радуга'},{id:'compass',emoji:'🧭',name:'компас'},{id:'drop',emoji:'🩸',name:'капля'},{id:'butterfly',emoji:'🦋',name:'бабочка'},{id:'spider',emoji:'🕷️',name:'паук'},{id:'mask',emoji:'🎭',name:'маска'},{id:'brain',emoji:'🧠',name:'мозг'},{id:'mirror',emoji:'🪞',name:'зеркало'},{id:'puzzle',emoji:'🧩',name:'пазл'},{id:'feather',emoji:'🪶',name:'перо'},{id:'camera',emoji:'📷',name:'фотоаппарат'},{id:'hat',emoji:'🎩',name:'шляпа'},{id:'snake',emoji:'🐍',name:'змея'},{id:'bird',emoji:'🐦',name:'птица'},{id:'elephant',emoji:'🐘',name:'слон'},{id:'bone',emoji:'🦴',name:'кость'},{id:'star',emoji:'⭐',name:'звезда'},{id:'cloud',emoji:'☁️',name:'облако'},{id:'lips',emoji:'👄',name:'губы'}];
-function memCard(id){ return MEMORY_CARDS.find(c=>c.id===id)||{id,emoji:'❔',name:id}; }
+{id:'c01',img:'cards/c01.jpg'},{id:'c02',img:'cards/c02.jpg'},{id:'c03',img:'cards/c03.jpg'},{id:'c04',img:'cards/c04.jpg'},{id:'c05',img:'cards/c05.jpg'},{id:'c06',img:'cards/c06.jpg'},{id:'c07',img:'cards/c07.jpg'},{id:'c08',img:'cards/c08.jpg'},{id:'c09',img:'cards/c09.jpg'},{id:'c10',img:'cards/c10.jpg'},{id:'c11',img:'cards/c11.jpg'},{id:'c12',img:'cards/c12.jpg'},{id:'c13',img:'cards/c13.jpg'},{id:'c14',img:'cards/c14.jpg'},{id:'c15',img:'cards/c15.jpg'},{id:'c16',img:'cards/c16.jpg'},{id:'c17',img:'cards/c17.jpg'},{id:'c18',img:'cards/c18.jpg'},{id:'c19',img:'cards/c19.jpg'},{id:'c20',img:'cards/c20.jpg'},{id:'c21',img:'cards/c21.jpg'},{id:'c22',img:'cards/c22.jpg'},{id:'c23',img:'cards/c23.jpg'},{id:'c24',img:'cards/c24.jpg'},{id:'c25',img:'cards/c25.jpg'},{id:'c26',img:'cards/c26.jpg'},{id:'c27',img:'cards/c27.jpg'},{id:'c28',img:'cards/c28.jpg'},{id:'c29',img:'cards/c29.jpg'},{id:'c30',img:'cards/c30.jpg'},{id:'c31',img:'cards/c31.jpg'},{id:'c32',img:'cards/c32.jpg'},{id:'c33',img:'cards/c33.jpg'}];
+function memCard(id){ return MEMORY_CARDS.find(c=>c.id===id)||{id,img:''}; }
 function danyPublic(viewerId){ const r=hostRoom; const d=r.dany; if(!d) return null; const n=r.players.length; const active=r.players[d.activeIdx], judge=r.players[(d.activeIdx+1)%n]; const reveal=(r.phase==='dany_reveal'||r.phase==='dany_end'); return {activeId:active.id,judgeId:judge.id,success:d.success,fail:d.fail,round:d.round,ideaWords:d.ideaWords,chosen:d.chosen,hand:viewerId===active.id?d.hand:null,secretIdx:(viewerId===active.id||reveal)?d.secretIdx:null,youAreDany:viewerId===d.danyId,danyId:(r.phase==='dany_end'?d.danyId:null),guessIdx:d.guessIdx,votes:d.votes,myVote:d.votes[viewerId]||null,finalResult:d.finalResult||null}; }
-function danyDeal(r){ const d=r.dany; const pool=[...new Set([...(WORDS.yellow||[]),...(WORDS.green||[])])].filter(w=>w.length>2); const words=[]; while(words.length<5&&pool.length){ const i=Math.floor(Math.random()*pool.length); words.push(pool.splice(i,1)[0]); } d.ideaWords=words; d.secretIdx=Math.floor(Math.random()*5); d.hand=shuffleArr(MEMORY_CARDS.map(c=>c.id)).slice(0,7); d.chosen=[]; d.guessIdx=null; d.votes={}; r.phase='dany_build'; }
+const DANY_IDEAS=[
+['космос','звезда','ракета','планета','спутник'],
+['лето','пляж','море','солнце','загар'],
+['школа','перемена','урок','звонок','доска'],
+['свидание','цветы','ресторан','поцелуй','кино'],
+['офис','начальник','зарплата','отчёт','перерыв'],
+['праздник','торт','свечи','подарок','шарики'],
+['зима','снег','лёд','санки','снеговик'],
+['интернет','мем','лайк','телефон','зарядка'],
+['кафе','кофе','десерт','официант','счёт'],
+['дача','грядка','урожай','лопата','теплица'],
+['ночь','сон','подушка','одеяло','будильник'],
+['футбол','мяч','вратарь','гол','болельщик'],
+['метро','эскалатор','турникет','вагон','станция'],
+['кухня','холодильник','суп','соль','рецепт'],
+['дождь','зонт','лужа','куртка','простуда'],
+['путешествие','чемодан','аэропорт','билет','паспорт'],
+['кошка','клубок','хвост','молоко','мяу'],
+['врач','укол','таблетка','градусник','больница'],
+['магазин','корзина','касса','скидка','пакет'],
+['море','рыба','лодка','якорь','шторм'],
+['инопланетянин','тарелка','ферма','корова','похищение']
+];
+function danyDeal(r){ const d=r.dany; d.ideaWords=[...DANY_IDEAS[Math.floor(Math.random()*DANY_IDEAS.length)]]; d.secretIdx=Math.floor(Math.random()*5); d.hand=shuffleArr(MEMORY_CARDS.map(c=>c.id)).slice(0,7); d.chosen=[]; d.guessIdx=null; d.votes={}; r.phase='dany_build'; }
 function danyStart(r){ const d={danyId:r.players[Math.floor(Math.random()*r.players.length)].id,activeIdx:Math.floor(Math.random()*r.players.length),success:0,fail:0,round:1,finalResult:null}; r.dany=d; r.die=null; r.pending=null; r.draw=[]; r.winnerId=null; r.lastResult=null; hostClearTimer(); danyDeal(r); return ''; }
 function danyTally(r){ const d=r.dany; const tally={}; for(const v of Object.values(d.votes)) tally[v]=(tally[v]||0)+1; let best=null,max=0,tie=false; for(const [id,c] of Object.entries(tally)){ if(c>max){best=id;max=c;tie=false;} else if(c===max) tie=true; } const danyWon = tie ? true : best===d.danyId; d.finalResult={type:'final',danyId:d.danyId,votedOut:best,tie,danyWon}; r.phase='dany_end'; }
 function hostClearTimer(){ if(hostTimer){ clearTimeout(hostTimer); hostTimer=null; } }
@@ -298,7 +321,7 @@ function turnHtml(){
 let danySel = [], danySelRound = -1;
 function memCardHtml(id, opts){
   const c = memCard(id); const sel = opts && opts.selected ? ' sel' : '';
-  const inner = `<span class="memEmoji">${c.emoji}</span><span class="memName">${esc(c.name)}</span>`;
+  const inner = `<img class="memImg" src="${esc(c.img||'')}" alt="Карта воспоминаний" draggable="false" loading="lazy">`; 
   if (opts && opts.button) return `<button type="button" class="memCard${sel}" data-act="danyPick" data-id="${esc(id)}">${inner}</button>`;
   return `<div class="memCard${sel}">${inner}</div>`;
 }

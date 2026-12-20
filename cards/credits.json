@@ -1,0 +1,266 @@
+[
+  {
+    "id": "c01",
+    "file": "cards/c01.jpg",
+    "title": "BookFred 011.JPG",
+    "license": "CC BY-SA 2.5",
+    "artist": "\nGéraldine Bonneau, Fred Bonneau",
+    "srcIndex": 0
+  },
+  {
+    "id": "c02",
+    "file": "cards/c02.jpg",
+    "title": "Black Box.jpg",
+    "license": "Public domain",
+    "artist": "Rcukier",
+    "srcIndex": 2
+  },
+  {
+    "id": "c03",
+    "file": "cards/c03.jpg",
+    "title": "Angels-airport-ruben-cukier.jpg",
+    "license": "Public domain",
+    "artist": "Rcukier",
+    "srcIndex": 3
+  },
+  {
+    "id": "c04",
+    "file": "cards/c04.jpg",
+    "title": "Alternate for Van Eyck.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Rallé",
+    "srcIndex": 6
+  },
+  {
+    "id": "c05",
+    "file": "cards/c05.jpg",
+    "title": "Anna Chromy Eternal Love.jpg",
+    "license": "Attribution",
+    "artist": "Anna Chromý",
+    "srcIndex": 7
+  },
+  {
+    "id": "c06",
+    "file": "cards/c06.jpg",
+    "title": "Borderline Katrin Alvarez.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Katrin Alvarez",
+    "srcIndex": 8
+  },
+  {
+    "id": "c07",
+    "file": "cards/c07.jpg",
+    "title": "Befindlichkeiten.jpg",
+    "license": "CC BY-SA 3.0 de",
+    "artist": "Eberhard Marx, Designer/Maler",
+    "srcIndex": 10
+  },
+  {
+    "id": "c08",
+    "file": "cards/c08.jpg",
+    "title": "Antonio Muñiz - Notorious Apple.png",
+    "license": "CC BY-SA 3.0",
+    "artist": "\nHumberto Antonio Muniz",
+    "srcIndex": 11
+  },
+  {
+    "id": "c09",
+    "file": "cards/c09.jpg",
+    "title": "Antonio Muñiz - Lessons from an Alchemist.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "\nHumberto Antonio Muniz",
+    "srcIndex": 12
+  },
+  {
+    "id": "c10",
+    "file": "cards/c10.jpg",
+    "title": "Antonio Muñiz - Astros and Actual Time.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Humberto Antonio Muniz",
+    "srcIndex": 13
+  },
+  {
+    "id": "c11",
+    "file": "cards/c11.jpg",
+    "title": "Antonio Muñiz - Guided by the Intangible.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "\nHumberto Antonio Muniz",
+    "srcIndex": 14
+  },
+  {
+    "id": "c12",
+    "file": "cards/c12.jpg",
+    "title": "Antonio Muñiz - Maximo Override.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "\nHumberto Antonio Muniz",
+    "srcIndex": 17
+  },
+  {
+    "id": "c13",
+    "file": "cards/c13.jpg",
+    "title": "Antonio Muñiz - The Creator and Protector of Hearts.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "\nHumberto Antonio Muniz",
+    "srcIndex": 18
+  },
+  {
+    "id": "c14",
+    "file": "cards/c14.jpg",
+    "title": "Antonio Muñiz - Untitled.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Humberto Antonio Muniz",
+    "srcIndex": 19
+  },
+  {
+    "id": "c15",
+    "file": "cards/c15.jpg",
+    "title": "Antonio Muñiz - Untitled2.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Humberto Antonio Muniz",
+    "srcIndex": 20
+  },
+  {
+    "id": "c16",
+    "file": "cards/c16.jpg",
+    "title": "Airport by KITAWAKI, Noboru 1937.tiff",
+    "license": "Public domain",
+    "artist": "Firedrop",
+    "srcIndex": 22
+  },
+  {
+    "id": "c17",
+    "file": "cards/c17.jpg",
+    "title": "Arte plasticas.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Lic magu",
+    "srcIndex": 23
+  },
+  {
+    "id": "c18",
+    "file": "cards/c18.jpg",
+    "title": "Auffinger Blaichach.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Richard Mayer",
+    "srcIndex": 24
+  },
+  {
+    "id": "c19",
+    "file": "cards/c19.jpg",
+    "title": "Alexa szlavics oilpainting.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "\nAlexa Szlávics",
+    "srcIndex": 25
+  },
+  {
+    "id": "c20",
+    "file": "cards/c20.jpg",
+    "title": "Bird 9.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Jahir903",
+    "srcIndex": 26
+  },
+  {
+    "id": "c21",
+    "file": "cards/c21.jpg",
+    "title": "Animalisch.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Erich Radscheit",
+    "srcIndex": 27
+  },
+  {
+    "id": "c22",
+    "file": "cards/c22.jpg",
+    "title": "Assoziiert.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Erich Radscheit",
+    "srcIndex": 28
+  },
+  {
+    "id": "c23",
+    "file": "cards/c23.jpg",
+    "title": "Bruslař.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "\nMilan.reptile",
+    "srcIndex": 29
+  },
+  {
+    "id": "c24",
+    "file": "cards/c24.jpg",
+    "title": "AUM (2014).png",
+    "license": "CC BY-SA 4.0",
+    "artist": "JahRed",
+    "srcIndex": 30
+  },
+  {
+    "id": "c25",
+    "file": "cards/c25.jpg",
+    "title": "Adam and Eve painting by Daniel Heller.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Arhitectdanielheller",
+    "srcIndex": 31
+  },
+  {
+    "id": "c26",
+    "file": "cards/c26.jpg",
+    "title": "\"BrainChain\" Willem den Broeder 2001 .png",
+    "license": "CC BY-SA 4.0",
+    "artist": "Willem den Broeder",
+    "srcIndex": 34
+  },
+  {
+    "id": "c27",
+    "file": "cards/c27.jpg",
+    "title": "Apotheosis, grattage su tela, opera dell'artista Giovanni Guida.jpg",
+    "license": "CC BY 3.0",
+    "artist": "Giovanni Guida",
+    "srcIndex": 36
+  },
+  {
+    "id": "c28",
+    "file": "cards/c28.jpg",
+    "title": "Avatar anto logico twitter.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Antonio Juan Sánchez",
+    "srcIndex": 38
+  },
+  {
+    "id": "c29",
+    "file": "cards/c29.jpg",
+    "title": "Asi en la tierra.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Rubenmelamed",
+    "srcIndex": 39
+  },
+  {
+    "id": "c30",
+    "file": "cards/c30.jpg",
+    "title": "Alexey Akindinov. The throne of Dali. Portrait of Salvador Dali. 2019-2020..jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Alex Akindinov",
+    "srcIndex": 40
+  },
+  {
+    "id": "c31",
+    "file": "cards/c31.jpg",
+    "title": "Alexey Akindinov. Life. 1996.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Alexey Akindinov",
+    "srcIndex": 41
+  },
+  {
+    "id": "c32",
+    "file": "cards/c32.jpg",
+    "title": "Alexey Akindinov. Pathfinder. 1996.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Alexey Akindinov",
+    "srcIndex": 42
+  },
+  {
+    "id": "c33",
+    "file": "cards/c33.jpg",
+    "title": "Alexey Akindinov. Telepfon Vinus. 2022-2025.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Alexey Akindinov",
+    "srcIndex": 49
+  }
+]
