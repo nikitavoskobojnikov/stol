@@ -10,7 +10,7 @@ const COLOR_INFO = {
 };
 const PLAYER_COLORS = ['#ff8585','#6ab7ff','#ffd166','#7fe0a5'];
 let session = null, state = null, es = null, lastSig = '';
-let mqttClient = null, hostRoom = null, hostTimer = null, hostInit = false, WORDS = null, topics = null, hostTicker = null, actionRetryTimer = null;
+let mqttClient = null, hostRoom = null, hostTimer = null, hostInit = false, WORDS = null, topics = null, hostTicker = null, actionRetryTimer = null, guestJoinTimer = null, leaving = false;
 let toastTimer = null;
 let ptrDown = false, pointBuf = [], flushTimer = null;
 let diceAnimating = false;
@@ -22,9 +22,9 @@ function newId(){ return (crypto.randomUUID && crypto.randomUUID()) || ('p' + Ma
 
 const MQTT_URL = 'wss://broker.emqx.io:8084/mqtt';
 function makeCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ'; let c=''; for(let i=0;i<4;i++) c += A[Math.floor(Math.random()*A.length)]; return c; }
-function baseTopics(code){ return {state:'stol2026/'+code+'/state', act:'stol2026/'+code+'/act', word:'stol2026/'+code+'/word', deny:'stol2026/'+code+'/deny', draw:'stol2026/'+code+'/draw'}; }
+function baseTopics(code){ return {state:'stol2026/'+code+'/state', act:'stol2026/'+code+'/act', word:'stol2026/'+code+'/word', deny:'stol2026/'+code+'/deny', draw:'stol2026/'+code+'/draw', close:'stol2026/'+code+'/close'}; }
 function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function hostStateFor(viewerId){ const r=hostRoom; return {code:r.code, hostId:r.hostId, game:r.game, phase:r.phase, turn:r.turn, die:r.die, winnerId:r.winnerId, players:r.players.map(p=>({id:p.id,name:p.name,pos:p.pos,score:p.score,connected:true})), pending:r.pending?{byId:r.pending.byId,color:r.pending.color,deadline:r.pending.deadline,word:r.pending.byId===viewerId?r.pending.word:null}:null, lastResult:r.lastResult, draw:r.draw, board:r.board, finish:25, turnMs:90000, dany:r.dany?danyPublic(viewerId):null}; }
+function hostStateFor(viewerId){ const r=hostRoom; return {code:r.code, hostId:r.hostId, game:r.game, phase:r.phase, turn:r.turn, die:r.die, winnerId:r.winnerId, players:r.players.map(p=>({id:p.id,name:p.name,pos:p.pos,score:p.score,connected:!r.away||!r.away[p.id]})), pending:r.pending?{byId:r.pending.byId,color:r.pending.color,deadline:r.pending.deadline,word:r.pending.byId===viewerId?r.pending.word:null}:null, lastResult:r.lastResult, draw:r.draw, board:r.board, finish:25, turnMs:90000, dany:r.dany?danyPublic(viewerId):null}; }
 const MEMORY_CARDS=[
 {id:'eye',emoji:'👁️',name:'глаз'},{id:'fire',emoji:'🔥',name:'огонь'},{id:'moon',emoji:'🌙',name:'луна'},{id:'wave',emoji:'🌊',name:'волна'},{id:'fish',emoji:'🐟',name:'рыба'},{id:'key',emoji:'🔑',name:'ключ'},{id:'door',emoji:'🚪',name:'дверь'},{id:'heart',emoji:'❤️',name:'сердце'},{id:'clock',emoji:'⏰',name:'часы'},{id:'tree',emoji:'🌳',name:'дерево'},{id:'rocket',emoji:'🚀',name:'ракета'},{id:'phone',emoji:'📞',name:'телефон'},{id:'cat',emoji:'🐈',name:'кот'},{id:'crown',emoji:'👑',name:'корона'},{id:'sword',emoji:'⚔️',name:'меч'},{id:'flower',emoji:'🌸',name:'цветок'},{id:'snow',emoji:'❄️',name:'снег'},{id:'candle',emoji:'🕯️',name:'свеча'},{id:'book',emoji:'📖',name:'книга'},{id:'plane',emoji:'✈️',name:'самолёт'},{id:'umbrella',emoji:'☂️',name:'зонт'},{id:'rainbow',emoji:'🌈',name:'радуга'},{id:'compass',emoji:'🧭',name:'компас'},{id:'drop',emoji:'🩸',name:'капля'},{id:'butterfly',emoji:'🦋',name:'бабочка'},{id:'spider',emoji:'🕷️',name:'паук'},{id:'mask',emoji:'🎭',name:'маска'},{id:'brain',emoji:'🧠',name:'мозг'},{id:'mirror',emoji:'🪞',name:'зеркало'},{id:'puzzle',emoji:'🧩',name:'пазл'},{id:'feather',emoji:'🪶',name:'перо'},{id:'camera',emoji:'📷',name:'фотоаппарат'},{id:'hat',emoji:'🎩',name:'шляпа'},{id:'snake',emoji:'🐍',name:'змея'},{id:'bird',emoji:'🐦',name:'птица'},{id:'elephant',emoji:'🐘',name:'слон'},{id:'bone',emoji:'🦴',name:'кость'},{id:'star',emoji:'⭐',name:'звезда'},{id:'cloud',emoji:'☁️',name:'облако'},{id:'lips',emoji:'👄',name:'губы'}];
 function memCard(id){ return MEMORY_CARDS.find(c=>c.id===id)||{id,emoji:'❔',name:id}; }
@@ -55,6 +55,7 @@ function hostAct(msg){
     case 'lobby': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.phase==='lobby') return ''; r.phase='lobby'; r.dany=null; r.turn=0; r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; hostClearTimer(); for(const p of r.players){p.pos=0;p.score=0;} return '';
     case 'draw': if(r.phase!=='explain'||!r.pending||r.pending.color!=='blue') return ''; if(r.pending.byId!==pid) return ''; const x=Number(msg.x), y=Number(msg.y); if(msg.op==='start') r.draw.push([[x,y]]); else if(msg.op==='pts'&&Array.isArray(msg.pts)){ if(!r.draw.length) r.draw.push([]); for(const p of msg.pts) r.draw[r.draw.length-1].push(p); } else if(msg.op==='clear') r.draw=[]; else if(msg.op==='undo') r.draw.pop(); return '';
     case 'kick': if(pid!==r.hostId||r.phase!=='lobby') return 'Нельзя'; const idx=r.players.findIndex(p=>p.id===msg.playerId); if(idx>=0&&r.players[idx].id!==pid) r.players.splice(idx,1); return '';
+    case 'leave': if(pid===r.hostId) return ''; if(r.phase==='lobby'){ r.players=r.players.filter(p=>p.id!==pid); } else { r.away=r.away||{}; r.away[pid]=true; } return '';
     default: return '';
   }
 }
@@ -80,15 +81,40 @@ function connectGuest(code){
   if(hostTicker){clearInterval(hostTicker);hostTicker=null;} topics=baseTopics(code); hostRoom=null; state=null; lastSig='';
   if(mqttClient){ try{mqttClient.end(true)}catch{} }
   mqttClient=window.mqtt.connect(MQTT_URL,{clientId:'stolg_'+Math.random().toString(16).slice(2),reconnectPeriod:2000,connectTimeout:15000,keepalive:30});
-  mqttClient.on('connect',()=>{ mqttClient.subscribe([topics.state+'/'+session.id, topics.word+'/'+session.id, topics.deny, topics.draw],{qos:1}); mqttClient.publish(topics.act, JSON.stringify({type:'join',playerId:session.id,name:session.name}), {qos:1}); });
+    const sendJoin = ()=>{ if(mqttClient && mqttClient.connected && session) mqttClient.publish(topics.act, JSON.stringify({type:'join',playerId:session.id,name:session.name}), {qos:1}); };
+  mqttClient.on('connect',()=>{ mqttClient.subscribe([topics.state+'/'+session.id, topics.word+'/'+session.id, topics.deny, topics.draw, topics.close],{qos:1}); sendJoin(); if(guestJoinTimer) clearInterval(guestJoinTimer); guestJoinTimer=setInterval(()=>{ if(!session||!mqttClient){ clearInterval(guestJoinTimer); guestJoinTimer=null; return; } const inRoom=state&&state.players&&state.players.some(p=>p.id===session.id); if(inRoom){ clearInterval(guestJoinTimer); guestJoinTimer=null; } else sendJoin(); },2000); });
   mqttClient.on('message',(t,payload)=>{ const str=payload.toString(); 
     if(t===topics.state+'/'+session.id){ try{ ingestState(JSON.parse(str)); }catch(e){ console.warn(e); } }
     else if(t===topics.word+'/'+session.id){ if(state&&state.pending&&state.pending.byId===session.id&&state.pending.word!==str){ state={...state,pending:{...state.pending,word:str}}; ingestState(state); } }
     else if(t===topics.draw){ try{ applyDrawEvent(JSON.parse(str)); }catch(e){} }
+    else if(t===topics.close){ try{ const d=JSON.parse(str); if(d.code===session.code && !leaving){ toast('Хозяин закрыл комнату'); clearLocalRoom(); } }catch{} }
     else if(t===topics.deny){ try{ const d=JSON.parse(str); if(d.id===session.id){ toast(d.error||'Не удалось войти'); localStorage.removeItem('stol-session'); session=null; mqttClient.end(true); mqttClient=null; renderHome(code); } }catch{} }
   });
   mqttClient.on('error',e=>toast('Связь комнаты: '+e.message));
-  setTimeout(()=>{ if(!state) toast('Комната не отвечает. Проверь код или попроси у хозяина новую ссылку.'); }, 4500);
+  setTimeout(()=>{ if(!state) toast('Пока не получается войти — пробую ещё раз…'); }, 4500);
+}
+function clearLocalRoom(){
+  if(hostTimer){ clearTimeout(hostTimer); hostTimer=null; }
+  if(hostTicker){ clearInterval(hostTicker); hostTicker=null; }
+  if(actionRetryTimer){ clearTimeout(actionRetryTimer); actionRetryTimer=null; }
+  if(guestJoinTimer){ clearInterval(guestJoinTimer); guestJoinTimer=null; }
+  const old = mqttClient; mqttClient = null;
+  if(old){ try{ setTimeout(()=>{ try{old.end(true)}catch{} }, 200); }catch{} }
+  hostRoom=null; hostInit=false; state=null; lastSig=''; session=null; danySel=[]; danySelRound=-1;
+  try{ localStorage.removeItem('stol-session'); }catch{}
+  try{ history.replaceState(null,'',location.pathname); }catch{}
+  renderHome('');
+}
+function leaveRoom(){
+  if(leaving) return; leaving=true;
+  const wasHost = !!(session && session.host);
+  try{
+    if(session && wasHost && mqttClient) mqttClient.publish(topics.close, JSON.stringify({code:session.code}), {qos:1});
+    else if(session && mqttClient) mqttClient.publish(topics.act, JSON.stringify({type:'leave',playerId:session.id}), {qos:1});
+  }catch{}
+  clearLocalRoom();
+  toast(wasHost ? 'Комната закрыта' : 'Ты вышел из комнаты');
+  setTimeout(()=>{ leaving=false; }, 500);
 }
 function doAction(type, extra){
   const msg=Object.assign({}, extra||{}, {playerId:session.id, type});
@@ -171,7 +197,7 @@ function renderLobby(){
   const link = location.origin + location.pathname + '?room=' + encodeURIComponent(state.code);
   app.innerHTML = `<section class="card lobbyPanel">
     <div class="roombar"><div><div class="muted small">Комната</div><div class="code">${esc(state.code)}</div></div>
-      <button class="btn" data-act="copy">📋 Скопировать ссылку</button></div>
+      <button class="btn" data-act="copy">📋 Скопировать ссылку</button> <button class="btn ghost" data-act="leave">Выйти</button></div>
     <div class="shareBox"><code>${esc(link)}</code><span class="muted small">Кидай в голосовой чат Discord — друзья откроют ссылку и введут имя.</span></div>
     <h2>Игроки <span class="count">${state.players.length}/4</span></h2>
     <div class="playerList">${state.players.map((p,i)=>{
@@ -288,7 +314,7 @@ function renderDany(){
     stage = `<div class="winnerBox"><div class="trophy">${fr.type === 'success' ? '🏆' : (fr.danyWon ? '😈' : '🏆')}</div><h2>${head}</h2><p class="hint">${sub}</p>${dn ? `<p>Дэни был(а): <b>${esc(dn.name)}</b></p>` : ''}<p class="muted small">Верно: ${d.success}/6 · Ошибок: ${d.fail}/3</p><div class="endBtns">${isHost ? '<button class="btn primary" data-act="again">↻ Ещё партию Дэни</button><button class="btn" data-act="lobby">В лобби</button>' : '<span class="muted small">Хозяин комнаты может начать ещё раз.</span>'}</div></div>`;
   }
   const role = d.youAreDany ? '😈 Ты — ДЭНИ. Мешай им, но не выдавай себя.' : '🙂 Ты — альтернативная личность. Угадай слово.';
-  app.innerHTML = `<div class="gameTop"><div>Комната <span class="codeSmall">${esc(state.code)}</span> · ДЭНИ</div><button class="btn ghost small" data-act="copy">📋 ссылка</button></div>
+  app.innerHTML = `<div class="gameTop"><div>Комната <span class="codeSmall">${esc(state.code)}</span> · ДЭНИ</div><button class="btn ghost small" data-act="copy">📋 ссылка</button> <button class="btn ghost small" data-act="leave">Выйти</button></div>
     <div class="danyHead"><div class="danyStat"><b>${d.success}</b><span>верно из 6</span></div><div class="danyStat"><b>${d.fail}</b><span>ошибок из 3</span></div><div class="danyStat"><b>${d.round}</b><span>раунд</span></div></div>
     <div class="danyRole ${d.youAreDany ? 'danyRole--dany' : ''}">${role}</div>
     <p class="danyTurn">Активный: <b>${esc(active.name)}</b> · Решающий: <b>${esc(judge.name)}</b></p>
@@ -297,7 +323,7 @@ function renderDany(){
 }
 function renderGame(){
   const atStart = state.players.filter(p=>p.pos===0).map(p=>esc(p.name)).join(', ');
-  app.innerHTML = `<div class="gameTop"><div>Комната <span class="codeSmall">${esc(state.code)}</span></div><button class="btn ghost small" data-act="copy">📋 скопировать ссылку</button></div>
+  app.innerHTML = `<div class="gameTop"><div>Комната <span class="codeSmall">${esc(state.code)}</span></div><button class="btn ghost small" data-act="copy">📋 скопировать ссылку</button> <button class="btn ghost small" data-act="leave">Выйти</button></div>
   <div class="boardTop">${atStart ? 'Старт: ' + atStart : ''}</div>
   <div class="board">${boardCellsHtml()}</div>
   <div class="playersRow">${playersHtml()}</div>
@@ -365,6 +391,7 @@ document.addEventListener('click', async ev => {
   const t = ev.target.closest('[data-act]'); if (!t) return;
   const a = t.dataset.act;
   if (a === 'copy') return copyLink();
+  if (a === 'leave') return leaveRoom();
   if (a === 'drawClear') return doAction('draw', {op:'clear'});
   if (a === 'drawUndo') return doAction('draw', {op:'undo'});
   if (a === 'kick') { if (confirm('Убрать игрока из лобби?')) doAction('kick', {playerId:t.dataset.id}); return; }
