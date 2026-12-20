@@ -72,20 +72,23 @@ function hostAct(msg){
   }
 }
 function hostPublishDraw(msg){ try{ mqttClient.publish(topics.draw, JSON.stringify({op:msg.op,x:msg.x,y:msg.y,pts:msg.pts||null}), {qos:0}); }catch{} }
-function hostBroadcast(){ if(!hostRoom||!mqttClient) return; for(const pl of hostRoom.players) mqttClient.publish(topics.state+'/'+pl.id, JSON.stringify(hostStateFor(pl.id)), {retain:true,qos:1}); if(hostRoom.pending) mqttClient.publish(topics.word+'/'+hostRoom.pending.byId, hostRoom.pending.word, {retain:true,qos:1}); ingestState(hostStateFor(session.id)); }
+function hostBroadcast(){ if(!hostRoom||!mqttClient) return; try{ localStorage.setItem('stol-host-save', JSON.stringify(hostRoom)); }catch{} for(const pl of hostRoom.players) mqttClient.publish(topics.state+'/'+pl.id, JSON.stringify(hostStateFor(pl.id)), {retain:true,qos:1}); if(hostRoom.pending) mqttClient.publish(topics.word+'/'+hostRoom.pending.byId, hostRoom.pending.word, {retain:true,qos:1}); ingestState(hostStateFor(session.id)); }
 function hostPublishDeny(id, error){ try{ mqttClient.publish(topics.deny, JSON.stringify({id,error}), {qos:1}); }catch{} }
 function startHost(code, hostId, name){
-  topics=baseTopics(code); hostInit=false; hostRoom={code,hostId,game:'colors',players:[{id:hostId,name,pos:0,score:0}],phase:'lobby',turn:0,die:null,pending:null,winnerId:null,lastResult:null,draw:[],finish:25,board:Array.from({length:25},(_,i)=>COLORS[i%5]),wordBags:{}};
+  topics=baseTopics(code); hostInit=false;
+  let savedHost=null; try{ savedHost=JSON.parse(localStorage.getItem('stol-host-save')||'null'); }catch{}
+  const resumedHost=!!(savedHost && savedHost.code===code && savedHost.hostId===hostId && Array.isArray(savedHost.players) && savedHost.players.some(p=>p.id===hostId));
+  hostRoom = resumedHost ? savedHost : {code,hostId,game:'colors',players:[{id:hostId,name,pos:0,score:0}],phase:'lobby',turn:0,die:null,pending:null,winnerId:null,lastResult:null,draw:[],finish:25,board:Array.from({length:25},(_,i)=>COLORS[i%5]),wordBags:{}};
   if(mqttClient){ try{mqttClient.end(true)}catch{} }
   mqttClient=connectMultiMqtt('stolh_');
-  mqttClient.on('connect',()=>{ mqttClient.subscribe(topics.act,{qos:1}); if(!hostInit){ hostInit=true; toast('Комната создана — ссылку можно копировать'); } hostBroadcast(); });
+  mqttClient.on('connect',()=>{ mqttClient.subscribe(topics.act,{qos:1}); if(!hostInit){ hostInit=true; toast(resumedHost ? 'Комната восстановлена — можно продолжать' : 'Комната создана — ссылку можно копировать'); } hostBroadcast(); });
   mqttClient.on('message',(t,payload)=>{ if(leaving||!hostRoom||!session) return; if(t!==topics.act) return; let msg=null; try{msg=JSON.parse(payload.toString())}catch{return} if(!msg||typeof msg!=='object') return;
     if(msg.type==='join'){ const id=String(msg.playerId||''); const nm=String(msg.name||'Игрок').trim().slice(0,20)||'Игрок'; if(!id) return; const ex=hostRoom.players.find(x=>x.id===id); if(ex){ ex.name=nm; } else if(hostRoom.phase==='lobby' && hostRoom.players.length<4){ hostRoom.players.push({id,name:nm,pos:0,score:0}); } else { hostPublishDeny(id, hostRoom.phase!=='lobby' ? 'Игра уже идёт — попроси новую комнату' : 'В комнате уже 4 игрока'); return; } hostBroadcast(); return; }
     const err=hostAct(msg); if(err) console.warn('act',err);
     if(msg.type==='draw'){ const allowed=hostRoom && hostRoom.phase==='explain' && hostRoom.pending && hostRoom.pending.color==='blue' && hostRoom.pending.byId===msg.playerId; if(allowed){ hostPublishDraw(msg); ingestState(hostStateFor(session.id)); } }
     else hostBroadcast(); });
   mqttClient.on('error',e=>console.warn('MQTT',e.message));
- 
+  if(resumedHost && hostRoom.phase==='explain' && hostRoom.pending){ const left=hostRoom.pending.deadline-Date.now(); if(left<=0) hostFinish(false); else { hostClearTimer(); hostTimer=setTimeout(()=>{ if(hostRoom && hostRoom.phase==='explain' && hostRoom.pending){ hostFinish(false); hostBroadcast(); } }, left); } }
   if(hostTicker) clearInterval(hostTicker);
   hostTicker = setInterval(()=>{ if(hostRoom && mqttClient && mqttClient.connected) hostBroadcast(); }, 1500);
 }
@@ -136,6 +139,7 @@ function clearLocalRoom(){
 function leaveRoom(){
   if(leaving) return; leaving=true;
   const wasHost = !!(session && session.host);
+  if(wasHost) try{ localStorage.removeItem('stol-host-save'); }catch{}
   try{
     if(session && wasHost && mqttClient) mqttClient.publish(topics.close, JSON.stringify({code:session.code}), {qos:1});
     else if(session && mqttClient) mqttClient.publish(topics.act, JSON.stringify({type:'leave',playerId:session.id}), {qos:1});
@@ -441,8 +445,12 @@ async function boot(){
   try { session = JSON.parse(localStorage.getItem('stol-session') || 'null'); } catch { session = null; }
   const rp = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   if (session && session.id && session.code && (!rp || rp === session.code) && !session.host) { renderHome(rp || session.code); connectGuest(session.code); return; }
-  if (session && session.host) { localStorage.removeItem('stol-session'); session = null; toast('Хозяин перезагрузил вкладку — комната закрыта. Создай новую.'); }
-  if (rp && session && session.code !== rp) { session = null; localStorage.removeItem('stol-session'); }
+  if (session && session.host && (!rp || rp === session.code)) {
+    let hs=null; try{ hs=JSON.parse(localStorage.getItem('stol-host-save')||'null'); }catch{}
+    if (hs && hs.code===session.code && hs.hostId===session.id && Array.isArray(hs.players)) { history.replaceState(null,'','?room='+encodeURIComponent(session.code)); startHost(session.code, session.id, session.name); return; }
+    localStorage.removeItem('stol-session'); session=null; toast('Сохранённая комната не найдена — создай новую.');
+  }
+  if (rp && session && session.code !== rp) { session = null; localStorage.removeItem('stol-session'); localStorage.removeItem('stol-host-save'); }
   renderHome(rp);
 }
 boot();
