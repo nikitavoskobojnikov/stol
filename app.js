@@ -10,7 +10,7 @@ const COLOR_INFO = {
 };
 const PLAYER_COLORS = ['#ff8585','#6ab7ff','#ffd166','#7fe0a5'];
 let session = null, state = null, es = null, lastSig = '';
-let mqttClient = null, hostRoom = null, hostTimer = null, hostInit = false, WORDS = null, topics = null, hostTicker = null, actionRetryTimer = null, guestJoinTimer = null, leaving = false;
+let mqttClient = null, hostRoom = null, hostTimer = null, hostInit = false, WORDS = null, topics = null, hostTicker = null, actionRetryTimer = null, guestJoinTimer = null, guestResubTimer = null, leaving = false;
 let toastTimer = null;
 let ptrDown = false, pointBuf = [], flushTimer = null;
 let diceAnimating = false;
@@ -90,7 +90,7 @@ function startHost(code, hostId, name){
   mqttClient.on('error',e=>console.warn('MQTT',e.message));
   if(resumedHost && hostRoom.phase==='explain' && hostRoom.pending){ const left=hostRoom.pending.deadline-Date.now(); if(left<=0) hostFinish(false); else { hostClearTimer(); hostTimer=setTimeout(()=>{ if(hostRoom && hostRoom.phase==='explain' && hostRoom.pending){ hostFinish(false); hostBroadcast(); } }, left); } }
   if(hostTicker) clearInterval(hostTicker);
-  hostTicker = setInterval(()=>{ if(hostRoom && mqttClient && mqttClient.connected) hostBroadcast(); }, 1500);
+  hostTicker = setInterval(()=>{ if(hostRoom && mqttClient && mqttClient.connected){ mqttClient.subscribe(topics.act,{qos:1}); hostBroadcast(); } }, 1500);
 }
 function removeJoinStatus(){ const el=document.getElementById('joinStatus'); if(el) el.remove(); clearInterval(window.__joinStatusTimer); window.__joinStatusTimer=null; }
 function showJoinStatus(code){
@@ -114,6 +114,8 @@ function connectGuest(code){
   mqttClient=connectMultiMqtt('stolg_');
     const sendJoin = ()=>{ if(mqttClient && mqttClient.connected && session) mqttClient.publish(topics.act, JSON.stringify({type:'join',playerId:session.id,name:session.name}), {qos:1}); };
   mqttClient.on('connect',()=>{ if(!session) return; mqttClient.subscribe([topics.state+'/'+session.id, topics.word+'/'+session.id, topics.deny, topics.draw, topics.close],{qos:1}); const inRoom0=state&&state.players&&state.players.some(p=>p.id===session.id); if(!inRoom0) sendJoin(); if(guestJoinTimer) clearInterval(guestJoinTimer); if(!inRoom0) guestJoinTimer=setInterval(()=>{ if(!session||!mqttClient){ clearInterval(guestJoinTimer); guestJoinTimer=null; return; } const inRoom=state&&state.players&&state.players.some(p=>p.id===session.id); if(inRoom){ clearInterval(guestJoinTimer); guestJoinTimer=null; } else sendJoin(); },2000); });
+  if(guestResubTimer) clearInterval(guestResubTimer);
+  guestResubTimer=setInterval(()=>{ if(!session||!mqttClient){ clearInterval(guestResubTimer); guestResubTimer=null; return; } if(mqttClient.connected) mqttClient.subscribe([topics.state+'/'+session.id, topics.word+'/'+session.id, topics.deny, topics.draw, topics.close],{qos:1}); }, 3500);
   mqttClient.on('message',(t,payload)=>{ if(leaving||!session) return; const str=payload.toString(); 
     if(t===topics.state+'/'+session.id){ try{ ingestState(JSON.parse(str)); }catch(e){ console.warn(e); } }
     else if(t===topics.word+'/'+session.id){ if(state&&state.pending&&state.pending.byId===session.id&&state.pending.word!==str){ state={...state,pending:{...state.pending,word:str}}; ingestState(state); } }
@@ -129,6 +131,7 @@ function clearLocalRoom(){
   if(hostTicker){ clearInterval(hostTicker); hostTicker=null; }
   if(actionRetryTimer){ clearTimeout(actionRetryTimer); actionRetryTimer=null; }
   if(guestJoinTimer){ clearInterval(guestJoinTimer); guestJoinTimer=null; }
+  if(guestResubTimer){ clearInterval(guestResubTimer); guestResubTimer=null; }
   const old = mqttClient; mqttClient = null;
   if(old){ try{ setTimeout(()=>{ try{old.end(true)}catch{} }, 200); }catch{} }
   hostRoom=null; hostInit=false; state=null; lastSig=''; session=null; danySel=[]; danySelRound=-1;
