@@ -20,7 +20,19 @@ function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); c
 function newId(){ return (crypto.randomUUID && crypto.randomUUID()) || ('p' + Math.random().toString(36).slice(2) + Date.now()); }
 
 
-const MQTT_URL = 'wss://broker.emqx.io:8084/mqtt';
+const MQTT_URLS = ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+function connectMultiMqtt(prefix){
+  const clients=MQTT_URLS.map((url,i)=>window.mqtt.connect(url,{clientId:prefix+Math.random().toString(16).slice(2)+'_'+i,reconnectPeriod:3000,connectTimeout:12000,keepalive:30}));
+  const proxy={
+    _clients:clients,
+    get connected(){ return clients.some(c=>c.connected); },
+    on(ev,fn){ for(const c of clients) c.on(ev,fn); return proxy; },
+    subscribe(topics,opts){ for(const c of clients){ if(c.connected) c.subscribe(topics,opts); } return proxy; },
+    publish(topic,payload,opts){ for(const c of clients){ if(c.connected) c.publish(topic,payload,opts); } return proxy; },
+    end(force){ for(const c of clients){ try{c.end(force)}catch{} } return proxy; }
+  };
+  return proxy;
+}
 function makeCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ'; let c=''; for(let i=0;i<4;i++) c += A[Math.floor(Math.random()*A.length)]; return c; }
 function baseTopics(code){ return {state:'stol2026/'+code+'/state', act:'stol2026/'+code+'/act', word:'stol2026/'+code+'/word', deny:'stol2026/'+code+'/deny', draw:'stol2026/'+code+'/draw', close:'stol2026/'+code+'/close'}; }
 function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -65,14 +77,14 @@ function hostPublishDeny(id, error){ try{ mqttClient.publish(topics.deny, JSON.s
 function startHost(code, hostId, name){
   topics=baseTopics(code); hostInit=false; hostRoom={code,hostId,game:'colors',players:[{id:hostId,name,pos:0,score:0}],phase:'lobby',turn:0,die:null,pending:null,winnerId:null,lastResult:null,draw:[],finish:25,board:Array.from({length:25},(_,i)=>COLORS[i%5]),wordBags:{}};
   if(mqttClient){ try{mqttClient.end(true)}catch{} }
-  mqttClient=window.mqtt.connect(MQTT_URL,{clientId:'stolh_'+Math.random().toString(16).slice(2),reconnectPeriod:2000,connectTimeout:15000,keepalive:30});
+  mqttClient=connectMultiMqtt('stolh_');
   mqttClient.on('connect',()=>{ mqttClient.subscribe(topics.act,{qos:1}); if(!hostInit){ hostInit=true; toast('Комната создана — ссылку можно копировать'); } hostBroadcast(); });
   mqttClient.on('message',(t,payload)=>{ if(leaving||!hostRoom||!session) return; if(t!==topics.act) return; let msg=null; try{msg=JSON.parse(payload.toString())}catch{return} if(!msg||typeof msg!=='object') return;
     if(msg.type==='join'){ const id=String(msg.playerId||''); const nm=String(msg.name||'Игрок').trim().slice(0,20)||'Игрок'; if(!id) return; const ex=hostRoom.players.find(x=>x.id===id); if(ex){ ex.name=nm; } else if(hostRoom.phase==='lobby' && hostRoom.players.length<4){ hostRoom.players.push({id,name:nm,pos:0,score:0}); } else { hostPublishDeny(id, hostRoom.phase!=='lobby' ? 'Игра уже идёт — попроси новую комнату' : 'В комнате уже 4 игрока'); return; } hostBroadcast(); return; }
     const err=hostAct(msg); if(err) console.warn('act',err);
     if(msg.type==='draw'){ const allowed=hostRoom && hostRoom.phase==='explain' && hostRoom.pending && hostRoom.pending.color==='blue' && hostRoom.pending.byId===msg.playerId; if(allowed){ hostPublishDraw(msg); ingestState(hostStateFor(session.id)); } }
     else hostBroadcast(); });
-  mqttClient.on('error',e=>toast('Связь комнаты: '+e.message));
+  mqttClient.on('error',e=>console.warn('MQTT',e.message));
  
   if(hostTicker) clearInterval(hostTicker);
   hostTicker = setInterval(()=>{ if(hostRoom && mqttClient && mqttClient.connected) hostBroadcast(); }, 1500);
@@ -80,9 +92,9 @@ function startHost(code, hostId, name){
 function connectGuest(code){
   if(hostTicker){clearInterval(hostTicker);hostTicker=null;} topics=baseTopics(code); hostRoom=null; state=null; lastSig='';
   if(mqttClient){ try{mqttClient.end(true)}catch{} }
-  mqttClient=window.mqtt.connect(MQTT_URL,{clientId:'stolg_'+Math.random().toString(16).slice(2),reconnectPeriod:2000,connectTimeout:15000,keepalive:30});
+  mqttClient=connectMultiMqtt('stolg_');
     const sendJoin = ()=>{ if(mqttClient && mqttClient.connected && session) mqttClient.publish(topics.act, JSON.stringify({type:'join',playerId:session.id,name:session.name}), {qos:1}); };
-  mqttClient.on('connect',()=>{ mqttClient.subscribe([topics.state+'/'+session.id, topics.word+'/'+session.id, topics.deny, topics.draw, topics.close],{qos:1}); sendJoin(); if(guestJoinTimer) clearInterval(guestJoinTimer); guestJoinTimer=setInterval(()=>{ if(!session||!mqttClient){ clearInterval(guestJoinTimer); guestJoinTimer=null; return; } const inRoom=state&&state.players&&state.players.some(p=>p.id===session.id); if(inRoom){ clearInterval(guestJoinTimer); guestJoinTimer=null; } else sendJoin(); },2000); });
+  mqttClient.on('connect',()=>{ if(!session) return; mqttClient.subscribe([topics.state+'/'+session.id, topics.word+'/'+session.id, topics.deny, topics.draw, topics.close],{qos:1}); const inRoom0=state&&state.players&&state.players.some(p=>p.id===session.id); if(!inRoom0) sendJoin(); if(guestJoinTimer) clearInterval(guestJoinTimer); if(!inRoom0) guestJoinTimer=setInterval(()=>{ if(!session||!mqttClient){ clearInterval(guestJoinTimer); guestJoinTimer=null; return; } const inRoom=state&&state.players&&state.players.some(p=>p.id===session.id); if(inRoom){ clearInterval(guestJoinTimer); guestJoinTimer=null; } else sendJoin(); },2000); });
   mqttClient.on('message',(t,payload)=>{ if(leaving||!session) return; const str=payload.toString(); 
     if(t===topics.state+'/'+session.id){ try{ ingestState(JSON.parse(str)); }catch(e){ console.warn(e); } }
     else if(t===topics.word+'/'+session.id){ if(state&&state.pending&&state.pending.byId===session.id&&state.pending.word!==str){ state={...state,pending:{...state.pending,word:str}}; ingestState(state); } }
@@ -90,8 +102,8 @@ function connectGuest(code){
     else if(t===topics.close){ try{ const d=JSON.parse(str); if(d.code===session.code && !leaving){ toast('Хозяин закрыл комнату'); clearLocalRoom(); } }catch{} }
     else if(t===topics.deny){ try{ const d=JSON.parse(str); if(d.id===session.id){ toast(d.error||'Не удалось войти'); localStorage.removeItem('stol-session'); session=null; mqttClient.end(true); mqttClient=null; renderHome(code); } }catch{} }
   });
-  mqttClient.on('error',e=>toast('Связь комнаты: '+e.message));
-  setTimeout(()=>{ if(!state) toast('Пока не получается войти — пробую ещё раз…'); }, 4500);
+  mqttClient.on('error',e=>console.warn('MQTT',e.message));
+  setTimeout(()=>{ if(!state){ const hasLink=!!(mqttClient&&mqttClient.connected); toast(hasLink ? 'Связь есть, но хозяин комнаты не отвечает — пробую ещё раз…' : 'Нет связи с сервером комнат. Проверь интернет и обнови страницу.'); } }, 4500);
 }
 function clearLocalRoom(){
   if(hostTimer){ clearTimeout(hostTimer); hostTimer=null; }
