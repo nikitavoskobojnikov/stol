@@ -81,10 +81,11 @@ h1,h2,h3{line-height:1.15;margin:0}
 .gameTop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-size:13px}
 .gameTop .codeSmall{font-size:15px;letter-spacing:.1em;color:var(--gold);font-weight:800}
 .boardTop{font-size:12px;color:var(--muted);min-height:26px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.board{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr);gap:6px;max-width:620px;margin:0 auto;aspect-ratio:1;padding:10px;border-radius:24px;background:radial-gradient(circle at 50% 50%, #1d2533 0%, #121721 80%);border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.25)}
 .cell{position:relative;aspect-ratio:1/1;border-radius:12px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 30%,#141923);border:1px solid color-mix(in srgb,var(--c) 50%,transparent);overflow:hidden;min-width:0}
 .cell.blue{--c:var(--blue)}.cell.yellow{--c:var(--yellow)}.cell.green{--c:var(--green)}.cell.red{--c:var(--red)}.cell.crimson{--c:var(--crimson)}
 .cellNum{font-size:12px;font-weight:800;opacity:.7}
+.cellTag{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:8px;font-weight:800;letter-spacing:.04em;opacity:.8;pointer-events:none}
 .cellPawns{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:1px}
 .pawn{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--pc);border:2px solid #0d1016;color:#121212;font-size:11px;font-weight:900;box-shadow:0 2px 5px rgba(0,0,0,.5)}
 .playersRow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
@@ -135,7 +136,7 @@ h1,h2,h3{line-height:1.15;margin:0}
   #app{padding:14px 12px 50px}
   .home-grid{grid-template-columns:1fr}
   .playersRow{grid-template-columns:1fr 1fr}
-  .board{grid-template-columns:repeat(5,1fr);gap:5px}
+  .board{gap:5px;padding:7px;border-radius:20px}
   .code{font-size:38px}
   .hero{padding-top:26px}
 }
@@ -144,3 +145,49 @@ h1,h2,h3{line-height:1.15;margin:0}
   .pawn{width:20px;height:20px;font-size:9px}
   .ruleChip{min-width:60px;font-size:11px}
 }
+
+/* dice toss */
+.diceChip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:15px;font-weight:800;animation:diceReveal .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes diceReveal{0%{transform:translateY(-24px) rotate(-30deg) scale(.4);opacity:0}60%{transform:translateY(3px) rotate(10deg) scale(1.12);opacity:1}100%{transform:none;opacity:1}}
+.diceOverlay{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:rgba(8,10,15,.45);pointer-events:none}
+.dieBig{font-size:120px;line-height:1;filter:drop-shadow(0 12px 24px rgba(0,0,0,.4));animation:diceToss .85s cubic-bezier(.2,.7,.2,1) both}
+@keyframes diceToss{0%{transform:translateY(60px) rotate(0deg) scale(.7);opacity:0}20%{opacity:1}55%{transform:translateY(-110px) rotate(200deg) scale(1.1)}100%{transform:translateY(0) rotate(360deg) scale(1);opacity:1}}
+
+/* ---------- game choice / DANY ---------- */
+.gameChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.gameChoice{appearance:none;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--panel2);color:var(--text);padding:14px;display:flex;flex-direction:column;gap:4px;cursor:pointer;font:inherit}
+.gameChoice.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset,0 0 24px rgba(255,212,95,.08)}
+.gameChoice:disabled{cursor:default;opacity:.72}
+.gameChoice .gcIcon{font-size:26px;line-height:1}
+.gameChoice b{font-size:17px}
+.gameChoice small{font-size:12px;color:var(--muted);line-height:1.4}
+.danyHead{display:flex;gap:8px;margin:8px 0 10px}
+.danyStat{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;align-items:center}
+.danyStat b{font-size:22px;line-height:1.1}
+.danyStat span{font-size:10px;color:var(--muted);text-align:center}
+.danyRole{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:rgba(85,144,255,.08);font-weight:700;font-size:15px;margin-bottom:8px}
+.danyRole--dany{background:rgba(200,107,230,.12);border-color:rgba(200,107,230,.45);color:#eabfff}
+.danyTurn{font-size:12px;color:var(--muted);margin:0 0 8px}
+.ideaCard{border:1px solid rgba(255,212,95,.3);border-radius:16px;padding:12px 14px;margin:10px 0;background:linear-gradient(160deg,#242234,#1b1d2a)}
+.ideaLabel{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:8px}
+.ideaWords{display:flex;flex-wrap:wrap;gap:6px}
+.ideaWord{border:1px solid var(--line);border-radius:9px;padding:5px 9px;font-size:13px;line-height:1.3}
+.ideaWord.secret{border-color:var(--gold);background:rgba(255,212,95,.16);color:#fff;font-weight:700}
+.danySecret{margin:8px 0 0;font-size:14px;color:var(--gold)}
+.memGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:10px 0 14px}
+.memCard{appearance:none;font:inherit;color:var(--text);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;aspect-ratio:3/4;padding:6px;border:1px solid rgba(255,255,255,.12);border-radius:14px;background:radial-gradient(circle at 50% 32%,#3b365b 0%,#232338 55%,#151824 100%);overflow:hidden;cursor:pointer;user-select:none;transition:transform .12s ease,box-shadow .12s ease}
+.memCard::before{content:'';position:absolute;inset:7px;border:1px dashed rgba(255,255,255,.13);border-radius:9px;pointer-events:none}
+.memCard:hover{transform:translateY(-2px)}
+.memCard.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 10px 22px rgba(0,0,0,.35);transform:translateY(-3px)}
+.memEmoji{font-size:37px;line-height:1;filter:drop-shadow(0 5px 10px rgba(0,0,0,.35));animation:memFloat 2.8s ease-in-out infinite alternate}
+.memName{font-size:10px;line-height:1.15;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+@keyframes memFloat{from{transform:translateY(2px) rotate(-3deg)}to{transform:translateY(-3px) rotate(3deg)}}
+.danyTable{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.danyTable .memCard{width:96px;cursor:default;animation:cardPop .5s cubic-bezier(.2,1.4,.4,1) both}
+.danyTable .memCard:nth-child(2){animation-delay:.06s}.danyTable .memCard:nth-child(3){animation-delay:.12s}.danyTable .memCard:nth-child(4){animation-delay:.18s}.danyTable .memCard:nth-child(5){animation-delay:.24s}.danyTable .memCard:nth-child(6){animation-delay:.3s}.danyTable .memCard:nth-child(7){animation-delay:.36s}
+@keyframes cardPop{0%{transform:scale(.6) rotate(-8deg);opacity:0}70%{transform:scale(1.06) rotate(2deg);opacity:1}100%{transform:none;opacity:1}}
+.ideaVoteGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.ideaVote{appearance:none;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:11px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:left}
+.ideaVote:hover{border-color:var(--gold)}
+.ideaVote.selected{border-color:var(--gold);background:rgba(255,212,95,.13)}
+@media(max-width:560px){.gameChoices{grid-template-columns:1fr}.ideaVoteGrid{grid-template-columns:1fr}.memGrid{grid-template-columns:repeat(3,1fr)}}
