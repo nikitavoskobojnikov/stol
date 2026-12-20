@@ -440,7 +440,7 @@ async function boot(){
   try { WORDS = await (await fetch('words.json')).json(); } catch(e) { console.error(e); toast('Не загрузились слова'); }
   try { session = JSON.parse(localStorage.getItem('stol-session') || 'null'); } catch { session = null; }
   const rp = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
-  if (session && session.id && session.code && (!rp || rp === session.code) && !session.host) { connectGuest(session.code); return; }
+  if (session && session.id && session.code && (!rp || rp === session.code) && !session.host) { renderHome(rp || session.code); connectGuest(session.code); return; }
   if (session && session.host) { localStorage.removeItem('stol-session'); session = null; toast('Хозяин перезагрузил вкладку — комната закрыта. Создай новую.'); }
   if (rp && session && session.code !== rp) { session = null; localStorage.removeItem('stol-session'); }
   renderHome(rp);
