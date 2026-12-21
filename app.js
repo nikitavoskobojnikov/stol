@@ -20,7 +20,7 @@ function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); c
 function newId(){ return (crypto.randomUUID && crypto.randomUUID()) || ('p' + Math.random().toString(36).slice(2) + Date.now()); }
 
 
-const MQTT_URLS = ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const MQTT_URLS = ['wss://broker.connectmq.com:8084/mqtt'];
 function connectMultiMqtt(prefix){
   const clients=MQTT_URLS.map((url,i)=>window.mqtt.connect(url,{clientId:prefix+Math.random().toString(16).slice(2)+'_'+i,reconnectPeriod:3000,connectTimeout:12000,keepalive:30}));
   const proxy={
@@ -471,6 +471,10 @@ async function boot(){
   try { session = JSON.parse(sessionStorage.getItem('stol-session') || 'null'); } catch { session = null; }
   const rp = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   if (session && session.id && session.code && (!rp || rp === session.code) && !session.host) { renderHome(rp || session.code); connectGuest(session.code); return; }
+  if (!session && rp) {
+    let hs=null; try{ hs=JSON.parse(localStorage.getItem('stol-host-save:'+rp)||'null'); }catch{}
+    if (hs && hs.code===rp && hs.hostId && Array.isArray(hs.players)) { const hp=hs.players.find(p=>p.id===hs.hostId); session={code:rp,id:hs.hostId,name:hp?hp.name:'Хозяин',host:true}; sessionStorage.setItem('stol-session',JSON.stringify(session)); history.replaceState(null,'','?room='+encodeURIComponent(rp)); startHost(rp, session.id, session.name); return; }
+  }
   if (session && session.host && (!rp || rp === session.code)) {
     let hs=null; try{ hs=JSON.parse(localStorage.getItem('stol-host-save:'+session.code)||'null'); }catch{}
     if (hs && hs.code===session.code && hs.hostId===session.id && Array.isArray(hs.players)) { history.replaceState(null,'','?room='+encodeURIComponent(session.code)); startHost(session.code, session.id, session.name); return; }
