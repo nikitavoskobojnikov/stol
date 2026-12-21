@@ -36,7 +36,7 @@ function connectMultiMqtt(prefix){
 function makeCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ'; let c=''; for(let i=0;i<4;i++) c += A[Math.floor(Math.random()*A.length)]; return c; }
 function baseTopics(code){ return {state:'stol2026/'+code+'/state', act:'stol2026/'+code+'/act', word:'stol2026/'+code+'/word', deny:'stol2026/'+code+'/deny', draw:'stol2026/'+code+'/draw', close:'stol2026/'+code+'/close'}; }
 function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function hostStateFor(viewerId){ const r=hostRoom; return {code:r.code, hostId:r.hostId, game:r.game, phase:r.phase, turn:r.turn, die:r.die, winnerId:r.winnerId, players:r.players.map(p=>({id:p.id,name:p.name,pos:p.pos,score:p.score,connected:!r.away||!r.away[p.id]})), pending:r.pending?{byId:r.pending.byId,color:r.pending.color,deadline:r.pending.deadline,word:r.pending.byId===viewerId?r.pending.word:null}:null, lastResult:r.lastResult, draw:r.draw, board:r.board, finish:25, turnMs:90000, dany:r.dany?danyPublic(viewerId):null}; }
+function hostStateFor(viewerId){ const r=hostRoom; return {code:r.code, hostId:r.hostId, game:r.game, gameVotes:r.gameVotes||{}, phase:r.phase, turn:r.turn, die:r.die, winnerId:r.winnerId, players:r.players.map(p=>({id:p.id,name:p.name,pos:p.pos,score:p.score,connected:!r.away||!r.away[p.id]})), pending:r.pending?{byId:r.pending.byId,color:r.pending.color,deadline:r.pending.deadline,word:r.pending.byId===viewerId?r.pending.word:null}:null, lastResult:r.lastResult, draw:r.draw, board:r.board, finish:25, turnMs:90000, dany:r.dany?danyPublic(viewerId):null}; }
 const MEMORY_CARDS=[
 {id:'c01',img:'cards/c01.jpg'},{id:'c02',img:'cards/c02.jpg'},{id:'c03',img:'cards/c03.jpg'},{id:'c04',img:'cards/c04.jpg'},{id:'c05',img:'cards/c05.jpg'},{id:'c06',img:'cards/c06.jpg'},{id:'c07',img:'cards/c07.jpg'},{id:'c08',img:'cards/c08.jpg'},{id:'c09',img:'cards/c09.jpg'},{id:'c10',img:'cards/c10.jpg'},{id:'c11',img:'cards/c11.jpg'},{id:'c12',img:'cards/c12.jpg'},{id:'c13',img:'cards/c13.jpg'},{id:'c14',img:'cards/c14.jpg'},{id:'c15',img:'cards/c15.jpg'},{id:'c16',img:'cards/c16.jpg'},{id:'c17',img:'cards/c17.jpg'},{id:'c18',img:'cards/c18.jpg'},{id:'c19',img:'cards/c19.jpg'},{id:'c20',img:'cards/c20.jpg'},{id:'c21',img:'cards/c21.jpg'},{id:'c22',img:'cards/c22.jpg'},{id:'c23',img:'cards/c23.jpg'},{id:'c24',img:'cards/c24.jpg'},{id:'c25',img:'cards/c25.jpg'},{id:'c26',img:'cards/c26.jpg'},{id:'c27',img:'cards/c27.jpg'},{id:'c28',img:'cards/c28.jpg'},{id:'c29',img:'cards/c29.jpg'},{id:'c30',img:'cards/c30.jpg'},{id:'c31',img:'cards/c31.jpg'},{id:'c32',img:'cards/c32.jpg'},{id:'c33',img:'cards/c33.jpg'}];
 function memCard(id){ return MEMORY_CARDS.find(c=>c.id===id)||{id,img:''}; }
@@ -71,26 +71,28 @@ function hostClearTimer(){ if(hostTimer){ clearTimeout(hostTimer); hostTimer=nul
 function hostPickWord(color){ const r=hostRoom; const list=(WORDS && WORDS[color]) || ['СЛОВО']; let bag=r.wordBags[color]; if(!bag||!bag.length){ bag=shuffleArr(list.map((_,i)=>i)); r.wordBags[color]=bag; } return list[bag.pop()]; }
 function hostFinish(ok){ const r=hostRoom; const pend=r.pending; if(!pend) return; const who=r.players.find(p=>p.id===pend.byId); r.lastResult={ok,word:pend.word,color:pend.color,byId:pend.byId,byName:who?who.name:''}; if(ok&&who){ who.score++; if(who.pos<r.finish) who.pos++; if(who.pos>=r.finish){ r.winnerId=who.id; r.phase='ended'; r.pending=null; r.die=null; r.draw=[]; hostClearTimer(); return; } } r.phase='roll'; r.turn=(r.turn+1)%r.players.length; r.die=null; r.pending=null; r.draw=[]; hostClearTimer(); }
 function hostArmTimer(){ hostClearTimer(); hostTimer=setTimeout(()=>{ if(hostRoom && hostRoom.phase==='explain' && hostRoom.pending){ hostFinish(false); hostBroadcast(); } }, 90150); }
+function lobbyGameResult(r){ const v=r.gameVotes||{}; let c=0,d=0; for(const p of r.players){ if(v[p.id]==='colors') c++; else if(v[p.id]==='dany') d++; } if(d>c) return 'dany'; if(c>d) return 'colors'; if(v[r.hostId]) return v[r.hostId]; return r.game||'colors'; }
 function hostAct(msg){
   const r=hostRoom; if(!r) return 'Нет комнаты';
   const pid=String(msg.playerId||''); const player=r.players.find(p=>p.id===pid); if(!player) return 'Вы не в этой комнате';
   const cur=r.players[r.turn];
   switch(msg.type){
+    case 'voteGame': if(r.phase!=='lobby') return 'Игра уже идёт'; if(msg.game!=='colors'&&msg.game!=='dany') return 'Нет такой игры'; r.gameVotes=r.gameVotes||{}; r.gameVotes[pid]=msg.game; r.game=lobbyGameResult(r); return '';
     case 'setGame': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.phase!=='lobby') return 'Игра уже идёт'; if(msg.game==='colors'||msg.game==='dany') r.game=msg.game; return '';
     case 'danyShow': { const d=r.dany; if(!d||r.phase!=='dany_build') return 'Сейчас нельзя'; if(pid!==r.players[d.activeIdx].id) return 'Карты выбирает только активный игрок'; if(!Array.isArray(msg.cards)) return 'Нет карт'; const cards=[...new Set(msg.cards.filter(x=>d.hand.includes(x)))]; if(!cards.length) return 'Выбери хотя бы одну карту'; d.chosen=cards; r.phase='dany_guess'; return ''; }
     case 'danyGuess': { const d=r.dany; if(!d||r.phase!=='dany_guess') return 'Сейчас нельзя'; if(pid!==r.players[(d.activeIdx+1)%r.players.length].id) return 'Ответ называет только решающий'; const idx=Number(msg.idx); if(!Number.isInteger(idx)||idx<0||idx>4) return 'Некорректный ответ'; d.guessIdx=idx; if(idx===d.secretIdx) d.success++; else d.fail++; if(d.success>=6){ r.phase='dany_end'; d.finalResult={type:'success',danyId:d.danyId}; } else if(d.fail>=3){ r.phase='dany_final'; d.votes={}; } else r.phase='dany_reveal'; return ''; }
     case 'danyNext': { const d=r.dany; if(!d||r.phase!=='dany_reveal') return 'Сейчас нельзя'; if(pid!==r.hostId) return 'Только хозяин комнаты'; d.activeIdx=(d.activeIdx+1)%r.players.length; d.round++; danyDeal(r); return ''; }
     case 'danyVote': { const d=r.dany; if(!d||r.phase!=='dany_final') return 'Сейчас нельзя'; if(!r.players.some(p=>p.id===msg.target)) return 'Нет такого игрока'; d.votes[pid]=msg.target; if(Object.keys(d.votes).length>=r.players.length) danyTally(r); return ''; }
-    case 'start': if(pid!==r.hostId) return 'Начать может только хозяин комнаты'; if(r.players.length<2) return 'Нужно хотя бы 2 игрока'; if(r.game==='dany') return danyStart(r); for(const p of r.players){p.pos=0;p.score=0;} r.phase='roll'; r.turn=Math.floor(Math.random()*r.players.length); r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; r.wordBags={}; return '';
+    case 'start': if(pid!==r.hostId) return 'Начать может только хозяин комнаты'; if(r.players.length<2) return 'Нужно хотя бы 2 игрока'; r.game=lobbyGameResult(r); if(r.game==='dany') return danyStart(r); for(const p of r.players){p.pos=0;p.score=0;} r.phase='roll'; r.turn=Math.floor(Math.random()*r.players.length); r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; r.wordBags={}; return '';
     case 'roll': { if(r.phase!=='roll') return 'Сейчас нельзя бросать кубик'; if(cur.id!==pid) return 'Сейчас не ваш ход'; const die=1+Math.floor(Math.random()*6); r.die=die; player.pos=Math.min(r.finish, player.pos+die); if(player.pos>=r.finish){ r.winnerId=player.id; r.phase='ended'; return ''; } const color=r.board[player.pos-1]; r.pending={byId:player.id,color,word:hostPickWord(color),deadline:Date.now()+90000}; r.phase='explain'; r.draw=[]; hostArmTimer(); return ''; }
     case 'ok': if(r.phase!=='explain'||!r.pending) return 'Сейчас нечего угадывать'; if(r.pending.byId!==pid) return 'Только объясняющий может подтвердить'; hostFinish(true); return '';
     case 'fail': if(r.phase!=='explain'||!r.pending) return 'Сейчас нечего угадывать'; if(r.pending.byId!==pid) return 'Только объясняющий может это сделать'; hostFinish(false); return '';
     case 'skip': if(pid!==r.hostId && pid!==cur.id) return 'Пропустить может хозяин или текущий игрок'; if(r.phase==='explain'){hostFinish(false); return '';} if(r.phase==='roll'){ r.turn=(r.turn+1)%r.players.length; r.die=null; return ''; } return 'Сейчас нечего пропускать';
     case 'again': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.game==='dany'){ if(r.phase!=='dany_end') return 'Игра ещё идёт'; return danyStart(r); } if(r.phase!=='ended') return 'Игра ещё идёт'; for(const p of r.players){p.pos=0;p.score=0;} r.phase='roll'; r.turn=Math.floor(Math.random()*r.players.length); r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; r.wordBags={}; return '';
-    case 'lobby': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.phase==='lobby') return ''; r.phase='lobby'; r.dany=null; r.turn=0; r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; hostClearTimer(); for(const p of r.players){p.pos=0;p.score=0;} return '';
+    case 'lobby': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.phase==='lobby') return ''; r.phase='lobby'; r.dany=null; r.gameVotes={}; r.turn=0; r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; hostClearTimer(); for(const p of r.players){p.pos=0;p.score=0;} return '';
     case 'draw': if(r.phase!=='explain'||!r.pending||r.pending.color!=='blue') return ''; if(r.pending.byId!==pid) return ''; const x=Number(msg.x), y=Number(msg.y); if(msg.op==='start') r.draw.push([[x,y]]); else if(msg.op==='pts'&&Array.isArray(msg.pts)){ if(!r.draw.length) r.draw.push([]); for(const p of msg.pts) r.draw[r.draw.length-1].push(p); } else if(msg.op==='clear') r.draw=[]; else if(msg.op==='undo') r.draw.pop(); return '';
-    case 'kick': if(pid!==r.hostId||r.phase!=='lobby') return 'Нельзя'; const idx=r.players.findIndex(p=>p.id===msg.playerId); if(idx>=0&&r.players[idx].id!==pid) r.players.splice(idx,1); return '';
-    case 'leave': if(pid===r.hostId) return ''; if(r.phase==='lobby'){ r.players=r.players.filter(p=>p.id!==pid); } else { r.away=r.away||{}; r.away[pid]=true; } return '';
+    case 'kick': if(pid!==r.hostId||r.phase!=='lobby') return 'Нельзя'; const idx=r.players.findIndex(p=>p.id===msg.playerId); if(idx>=0&&r.players[idx].id!==pid){ const kid=r.players[idx].id; r.players.splice(idx,1); if(r.gameVotes) delete r.gameVotes[kid]; r.game=lobbyGameResult(r); } return '';
+    case 'leave': if(pid===r.hostId) return ''; if(r.phase==='lobby'){ r.players=r.players.filter(p=>p.id!==pid); if(r.gameVotes) delete r.gameVotes[pid]; r.game=lobbyGameResult(r); } else { r.away=r.away||{}; r.away[pid]=true; } return '';
     default: return '';
   }
 }
@@ -101,7 +103,8 @@ function startHost(code, hostId, name){
   topics=baseTopics(code); hostInit=false;
   let savedHost=null; try{ savedHost=JSON.parse(localStorage.getItem('stol-host-save:'+code)||'null'); }catch{}
   const resumedHost=!!(savedHost && savedHost.code===code && savedHost.hostId===hostId && Array.isArray(savedHost.players) && savedHost.players.some(p=>p.id===hostId));
-  hostRoom = resumedHost ? savedHost : {code,hostId,game:'colors',players:[{id:hostId,name,pos:0,score:0}],phase:'lobby',turn:0,die:null,pending:null,winnerId:null,lastResult:null,draw:[],finish:25,board:Array.from({length:25},(_,i)=>COLORS[i%5]),wordBags:{}};
+  hostRoom = resumedHost ? savedHost : {code,hostId,game:'colors',gameVotes:{},players:[{id:hostId,name,pos:0,score:0}],phase:'lobby',turn:0,die:null,pending:null,winnerId:null,lastResult:null,draw:[],finish:25,board:Array.from({length:25},(_,i)=>COLORS[i%5]),wordBags:{}};
+  if(!hostRoom.gameVotes) hostRoom.gameVotes={};
   if(mqttClient){ try{mqttClient.end(true)}catch{} }
   mqttClient=connectMultiMqtt('stolh_');
   mqttClient.on('connect',()=>{ mqttClient.subscribe(topics.act,{qos:1}); if(!hostInit){ hostInit=true; toast(resumedHost ? 'Комната восстановлена — можно продолжать' : 'Комната создана — ссылку можно копировать'); } hostBroadcast(); });
@@ -263,7 +266,7 @@ function renderHome(prefillCode){
   });
 }
 function stateSig(s){
-  return JSON.stringify([s.phase, s.turn, s.die, s.winnerId, s.lastResult, s.game, s.dany, s.players.map(p=>[p.id,p.name,p.pos,p.score,p.connected]), s.pending && [s.pending.byId, s.pending.color, s.pending.deadline, s.pending.word]]);
+  return JSON.stringify([s.phase, s.turn, s.die, s.winnerId, s.lastResult, s.game, s.gameVotes, s.dany, s.players.map(p=>[p.id,p.name,p.pos,p.score,p.connected]), s.pending && [s.pending.byId, s.pending.color, s.pending.deadline, s.pending.word]]);
 }
 function ingestState(s){ removeJoinStatus();
 
@@ -275,16 +278,25 @@ function ingestState(s){ removeJoinStatus();
 function render(){ if (!state) return; if (state.phase === 'lobby') renderLobby(); else if (state.game === 'dany') renderDany(); else renderGame(); }
 
 function lobbyGameHtml(){
-  const isHost = state.hostId === session.id;
   const g = state.game || 'colors';
+  const votes = state.gameVotes || {};
+  const total = state.players.length;
+  const cast = state.players.filter(p=>votes[p.id]).length;
+  const myVote = votes[session.id] || null;
   const GAMES = {
     colors: {icon:'🎨', kicker:'ВЕЧЕРИНКА', title:'Цветная', desc:'Кубик ведёт фишку по спирали. Цвет клетки подсказывает, как объяснять слово.', tags:'<span class="gcTag blue">рисунок</span><span class="gcTag yellow">одно слово</span><span class="gcTag green">слова</span><span class="gcTag red">шарада</span><span class="gcTag crimson">звуки</span>'},
     dany: {icon:'🕵️', kicker:'ДЕТЕКТИВ', title:'Дэни', desc:'Один из вас — Дэни. Остальные собирают подсказку из картин-воспоминаний и ищут предателя.', tags:'<span class="gcTag danyTag">роли</span><span class="gcTag danyTag">картины</span><span class="gcTag danyTag">голосование</span>'}
   };
-  const cards = Object.entries(GAMES).map(([id,x])=>`<button type="button" class="gameChoice ${g===id ? 'active' : ''}" data-act="setGame" data-game="${id}" ${isHost ? '' : 'disabled'}>
+  const cards = Object.entries(GAMES).map(([id,x])=>{
+    const voters = state.players.filter(p=>votes[p.id]===id);
+    const vdots = voters.map(p=>`<span class="gcVoter" style="--pc:${PLAYER_COLORS[state.players.indexOf(p)%4]}">${esc((p.name||'?').slice(0,1).toUpperCase())}</span>`).join('');
+    return `<button type="button" class="gameChoice ${g===id ? 'active' : ''}${myVote===id ? ' myVote' : ''}" data-act="voteGame" data-game="${id}" aria-pressed="${myVote===id}">
       <span class="gcCheck">✓</span><span class="gcIcon">${x.icon}</span><span class="gcKicker">${x.kicker}</span><b>${x.title}</b><small>${x.desc}</small><span class="gcTags">${x.tags}</span>
-    </button>`).join('');
-  return `<section class="matchBox"><div class="matchHead"><div><div class="eyebrow">СЛЕДУЮЩАЯ ПАРТИЯ</div><h2>Выберите игру</h2></div><span class="matchBadge">${isHost ? 'выбираешь ты' : 'выбирает хозяин'}</span></div><div class="gameChoices">${cards}</div></section>`;
+      <span class="gcVotes"><span class="gcVoterDots">${vdots}</span><span>голосов: <b>${voters.length}</b></span></span>
+    </button>`;
+  }).join('');
+  const myTitle = myVote ? GAMES[myVote].title : '';
+  return `<section class="matchBox"><div class="matchHead"><div><div class="eyebrow">СЛЕДУЮЩАЯ ПАРТИЯ</div><h2>Голосуем за игру</h2></div><span class="matchBadge">голосов: ${cast} / ${total}</span></div><div class="gameChoices">${cards}</div><p class="lobbyNote voteNote">${myVote ? 'Твой голос: <b>' + myTitle + '</b>. Можно поменять. ' : 'Нажми на карточку игры, чтобы отдать голос. '}При равенстве голосов решит голос хозяина.</p></section>`;
 }
 function renderLobby(){
   const isHost = state.hostId === session.id;
@@ -543,7 +555,7 @@ document.addEventListener('click', async ev => {
   if (a === 'drawUndo') return doAction('draw', {op:'undo'});
   if (a === 'kick') { if (confirm('Убрать игрока из лобби?')) doAction('kick', {playerId:t.dataset.id}); return; }
   if (a === 'roll') return rollDiceAnimated();
-  if (a === 'setGame') return doAction('setGame', {game:t.dataset.game});
+  if (a === 'voteGame') return doAction('voteGame', {game:t.dataset.game});
   if (a === 'danyPick') { const id=t.dataset.id; if (danySel.includes(id)) danySel=danySel.filter(x=>x!==id); else if (danySel.length<7) danySel.push(id); renderDany(); return; }
   if (a === 'danyShow') return doAction('danyShow', {cards:danySel.slice()});
   if (a === 'danyGuess') return doAction('danyGuess', {idx:Number(t.dataset.idx)});

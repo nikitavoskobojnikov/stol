@@ -557,3 +557,13 @@ h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.015em}
   .shareBar{padding:11px 12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* game vote */
+.gameChoice.myVote{border-color:rgba(255,209,102,.52);box-shadow:0 0 0 1px rgba(255,209,102,.32) inset}
+.gameChoice.myVote .gcCheck{background:var(--gold);color:#251a04}
+.gcVotes{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--muted);margin-top:5px}
+.gcVotes b{color:#fff}
+.gcVoterDots{display:flex;gap:2px;align-items:center}
+.gcVoter{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--pc,#ffd166);color:#141109;font-size:8px;font-weight:900;box-shadow:0 0 0 2px #121b2c}
+.voteNote{margin-top:10px;margin-bottom:0;font-size:12px}
+.matchBadge{color:var(--gold);border-color:rgba(255,209,102,.25)}
