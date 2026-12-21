@@ -567,3 +567,73 @@ h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.015em}
 .gcVoter{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--pc,#ffd166);color:#141109;font-size:8px;font-weight:900;box-shadow:0 0 0 2px #121b2c}
 .voteNote{margin-top:10px;margin-bottom:0;font-size:12px}
 .matchBadge{color:var(--gold);border-color:rgba(255,209,102,.25)}
+
+/* ----- Цветная: командная игра ----- */
+.teamCard{--tc:#ffd166; position:relative; border:1px solid var(--line); border-radius:19px; padding:13px 15px; background:linear-gradient(150deg,rgba(28,40,63,.86),rgba(12,18,31,.94)); min-width:0; transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.teamCard1{--tc:#63caff}
+.teamCard.active{border-color:var(--tc); box-shadow:0 0 0 1px var(--tc) inset,0 12px 28px rgba(0,0,0,.2); transform:translateY(-2px)}
+.teamHead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.teamName{font-family:var(--font-display);font-size:24px;color:#fff}
+.teamTurnBadge{margin-left:auto;font-size:8.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 8px;background:var(--tc);color:#17150e}
+.teamBody{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.teamMembers{display:flex;gap:4px;flex-wrap:wrap;align-items:center;min-height:29px}
+.teamAva{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--pc,#ffd166);color:#13100a;font-size:11px;font-weight:900;border:2px solid #0c111d}
+.teamScore{display:flex;align-items:baseline;gap:4px;white-space:nowrap}
+.teamScore b{font-family:var(--font-display);font-size:36px;line-height:1;color:var(--tc)}
+.teamScore span{font-size:10px;color:var(--muted)}
+.teamFoot{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted);margin-top:5px}
+.teamBar{display:block;flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.teamBar i{display:block;height:100%;border-radius:99px;background:var(--tc);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.teamPawn{font-size:10px;font-weight:900}
+.teamPawn0{background:linear-gradient(145deg,#ffe49d,#ffb54d)}
+.teamPawn1{background:linear-gradient(145deg,#abeeff,#52bfff)}
+.resultTeam{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:10px 15px;margin-bottom:7px;text-align:left;background:rgba(255,255,255,.025);opacity:.66}
+.resultTeam.win{opacity:1;border-color:rgba(255,209,102,.5);background:rgba(255,209,102,.08)}
+.rtName{font-family:var(--font-display);font-size:22px}
+.rtName em{font-style:normal}
+.rtMembers{font-size:11px;color:var(--muted);grid-column:1}
+.rtScore{grid-column:2;grid-row:1 / span 2;font-family:var(--font-display);color:var(--gold);font-size:30px}
+.rtScore small{font-family:system-ui,sans-serif;font-size:10px;color:var(--muted);margin-left:4px}
+.teamStake{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:9px}
+.teamStake b{font-family:var(--font-display);font-size:20px}
+.stakeHint{font-size:11px;color:var(--muted)}
+.stealBanner{display:flex;gap:10px;align-items:center;border:1px solid rgba(99,202,255,.45);border-radius:15px;padding:10px 12px;margin-bottom:10px;background:linear-gradient(110deg,rgba(40,109,157,.3),rgba(22,38,61,.2));}
+.stealIcon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:22px;color:#b7f0ff;background:rgba(99,202,255,.14);flex:none}
+.stealBanner div{display:flex;flex-direction:column}
+.stealBanner b{font-size:13px;letter-spacing:.09em;color:#b7f0ff}
+.stealBanner span:last-child{font-size:11.5px;color:#b8d6e9;line-height:1.4}
+.explainHero.isSteal{border-radius:14px}
+.explainHero.isSteal .timerRing{background:conic-gradient(#63caff calc(var(--left) * 1%),rgba(255,255,255,.07) 0)}
+.bigTeamTag{display:inline-block;padding:12px 26px;border-radius:18px;font-family:var(--font-display);font-size:34px;color:#22190a;margin:8px 0 7px}
+.teamTag0{background:linear-gradient(145deg,#ffe49d,#ffb54d)}
+.teamTag1{background:linear-gradient(145deg,#b1efff,#55bfff)}
+@media(max-width:620px){
+  .teamCard{padding:10px 11px;border-radius:15px}
+  .teamName{font-size:19px}
+  .teamScore b{font-size:29px}
+  .teamAva{width:23px;height:23px;font-size:9px}
+  .rtName{font-size:19px}
+  .teamResults .rtMembers{font-size:10px}
+}
+
+/* ----- ДЭНИ: интерактивный стол и линейные карты ----- */
+.danyBoard{position:relative; height:clamp(340px,40vw,460px); margin:8px 0 10px; border-radius:20px; border:1px solid rgba(255,255,255,.1); overflow:hidden; background:radial-gradient(ellipse at 50% 40%,#233751 0%,#101a2c 58%,#07101c 100%); box-shadow:inset 0 0 60px rgba(0,0,0,.38),0 20px 45px rgba(0,0,0,.18); touch-action:none}
+.danyBoard.editable{cursor:default}
+.danyBoard.emptyBoard{display:flex;align-items:center;justify-content:center;border-style:dashed}
+.danyBoardEmpty{text-align:center;font-size:13px;line-height:1.6;color:rgba(255,255,255,.32);pointer-events:none}
+.danyBoardHint{position:absolute;left:12px;bottom:9px;font-size:9.5px;letter-spacing:.05em;color:rgba(255,255,255,.32);pointer-events:none}
+.placedCard{position:absolute;width:clamp(80px,11.5vw,120px);aspect-ratio:4/5;transform:translate(-50%,-50%) rotate(var(--rot,0deg));transform-style:preserve-3d;cursor:grab;touch-action:none;user-select:none;transition:box-shadow .2s ease}
+.placedCard:active{cursor:grabbing}
+.placedCard.focused{filter:drop-shadow(0 0 0.6px var(--gold)) drop-shadow(0 0 11px rgba(255,209,102,.55))}
+.placedInner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1);border-radius:13px;box-shadow:0 10px 24px rgba(0,0,0,.42)}
+.placedCard.flipped .placedInner{transform:rotateY(180deg)}
+.placedFace{position:absolute;inset:0;border-radius:13px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#f7f4eb;border:1px solid rgba(255,255,255,.15)}
+.placedFace.front img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.placedFace.back{transform:rotateY(180deg);background:#0e0e0e url("cards2/back.svg") center/cover no-repeat;border-color:rgba(255,255,255,.28)}
+.danyBoard:not(.editable) .placedCard{cursor:default}
+.danyEditBar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:32px;margin:0 0 9px;color:var(--muted)}
+.danyEditBar .btn{padding:5px 9px;font-size:11px;border-radius:9px}
+.editLabel{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.handGrid{margin-top:5px;grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}
+.handGrid .memCard{aspect-ratio:4/5}
+@media(max-width:620px){.danyBoard{height:345px}.placedCard{width:86px}.danyBoardHint{font-size:8px}.danyEditBar .btn{font-size:10px;padding:5px 7px}}

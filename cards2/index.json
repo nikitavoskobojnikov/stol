@@ -1,0 +1,422 @@
+[
+  {
+    "id": "d01",
+    "img": "cards2/d01.svg",
+    "title": "Глаз и ключ",
+    "a": "eye",
+    "b": "key-round"
+  },
+  {
+    "id": "d02",
+    "img": "cards2/d02.svg",
+    "title": "Луна и дверь",
+    "a": "moon",
+    "b": "door-open"
+  },
+  {
+    "id": "d03",
+    "img": "cards2/d03.svg",
+    "title": "Рыба и корона",
+    "a": "fish",
+    "b": "crown"
+  },
+  {
+    "id": "d04",
+    "img": "cards2/d04.svg",
+    "title": "Ладонь и звезда",
+    "a": "hand",
+    "b": "star"
+  },
+  {
+    "id": "d05",
+    "img": "cards2/d05.svg",
+    "title": "Часы и цветок",
+    "a": "hourglass",
+    "b": "flower-2"
+  },
+  {
+    "id": "d06",
+    "img": "cards2/d06.svg",
+    "title": "Ножницы и лампочка",
+    "a": "scissors",
+    "b": "lightbulb"
+  },
+  {
+    "id": "d07",
+    "img": "cards2/d07.svg",
+    "title": "Ухо и пламя",
+    "a": "ear",
+    "b": "flame"
+  },
+  {
+    "id": "d08",
+    "img": "cards2/d08.svg",
+    "title": "Кораблик и будильник",
+    "a": "sailboat",
+    "b": "alarm-clock"
+  },
+  {
+    "id": "d09",
+    "img": "cards2/d09.svg",
+    "title": "Шар и черепаха",
+    "a": "balloon",
+    "b": "turtle"
+  },
+  {
+    "id": "d10",
+    "img": "cards2/d10.svg",
+    "title": "Зонт и волны",
+    "a": "umbrella",
+    "b": "waves"
+  },
+  {
+    "id": "d11",
+    "img": "cards2/d11.svg",
+    "title": "Лестница в облаках",
+    "a": "stairs-arrow-up-right",
+    "b": "cloud"
+  },
+  {
+    "id": "d12",
+    "img": "cards2/d12.svg",
+    "title": "Сердце и замок",
+    "a": "heart",
+    "b": "lock"
+  },
+  {
+    "id": "d13",
+    "img": "cards2/d13.svg",
+    "title": "Улитка и ракета",
+    "a": "snail",
+    "b": "rocket"
+  },
+  {
+    "id": "d14",
+    "img": "cards2/d14.svg",
+    "title": "Птица и карта",
+    "a": "bird",
+    "b": "map"
+  },
+  {
+    "id": "d15",
+    "img": "cards2/d15.svg",
+    "title": "Кот и рыба",
+    "a": "cat",
+    "b": "fish-symbol"
+  },
+  {
+    "id": "d16",
+    "img": "cards2/d16.svg",
+    "title": "Снег и солнце",
+    "a": "snowflake",
+    "b": "sun"
+  },
+  {
+    "id": "d17",
+    "img": "cards2/d17.svg",
+    "title": "Якорь и перо",
+    "a": "anchor",
+    "b": "feather"
+  },
+  {
+    "id": "d18",
+    "img": "cards2/d18.svg",
+    "title": "Наушники и звонок",
+    "a": "headphones",
+    "b": "bell"
+  },
+  {
+    "id": "d19",
+    "img": "cards2/d19.svg",
+    "title": "Кость и цветок",
+    "a": "bone",
+    "b": "flower-2"
+  },
+  {
+    "id": "d20",
+    "img": "cards2/d20.svg",
+    "title": "Перо и корона",
+    "a": "feather",
+    "b": "crown"
+  },
+  {
+    "id": "d21",
+    "img": "cards2/d21.svg",
+    "title": "Звонок и дверь",
+    "a": "bell",
+    "b": "door-open"
+  },
+  {
+    "id": "d22",
+    "img": "cards2/d22.svg",
+    "title": "Карандаш и облако",
+    "a": "pencil",
+    "b": "cloud"
+  },
+  {
+    "id": "d23",
+    "img": "cards2/d23.svg",
+    "title": "Яблоко и жук",
+    "a": "apple",
+    "b": "bug"
+  },
+  {
+    "id": "d24",
+    "img": "cards2/d24.svg",
+    "title": "Вишня и ракета",
+    "a": "cherry",
+    "b": "rocket"
+  },
+  {
+    "id": "d25",
+    "img": "cards2/d25.svg",
+    "title": "Сосна и луна",
+    "a": "tree-pine",
+    "b": "moon"
+  },
+  {
+    "id": "d26",
+    "img": "cards2/d26.svg",
+    "title": "Палатка и звезда",
+    "a": "tent",
+    "b": "star"
+  },
+  {
+    "id": "d27",
+    "img": "cards2/d27.svg",
+    "title": "Поезд и ключ",
+    "a": "train-front",
+    "b": "key-round"
+  },
+  {
+    "id": "d28",
+    "img": "cards2/d28.svg",
+    "title": "Лестница и время",
+    "a": "stairs-arrow-up-right",
+    "b": "hourglass"
+  },
+  {
+    "id": "d29",
+    "img": "cards2/d29.svg",
+    "title": "Камера и глаз",
+    "a": "camera",
+    "b": "eye"
+  },
+  {
+    "id": "d30",
+    "img": "cards2/d30.svg",
+    "title": "Книга и птица",
+    "a": "book-open",
+    "b": "bird"
+  },
+  {
+    "id": "d31",
+    "img": "cards2/d31.svg",
+    "title": "Телефон и призрак",
+    "a": "phone",
+    "b": "ghost"
+  },
+  {
+    "id": "d32",
+    "img": "cards2/d32.svg",
+    "title": "Компас и сердце",
+    "a": "compass",
+    "b": "heart"
+  },
+  {
+    "id": "d33",
+    "img": "cards2/d33.svg",
+    "title": "Замок и кролик",
+    "a": "lock",
+    "b": "rabbit"
+  },
+  {
+    "id": "d34",
+    "img": "cards2/d34.svg",
+    "title": "Карта и компас",
+    "a": "map",
+    "b": "compass"
+  },
+  {
+    "id": "d35",
+    "img": "cards2/d35.svg",
+    "title": "Солнце и зонт",
+    "a": "sun",
+    "b": "umbrella"
+  },
+  {
+    "id": "d36",
+    "img": "cards2/d36.svg",
+    "title": "Дождь и росток",
+    "a": "cloud-rain",
+    "b": "plant-pot"
+  },
+  {
+    "id": "d37",
+    "img": "cards2/d37.svg",
+    "title": "Череп и цветок",
+    "a": "skull",
+    "b": "flower-2"
+  },
+  {
+    "id": "d38",
+    "img": "cards2/d38.svg",
+    "title": "Очки и луна",
+    "a": "glasses",
+    "b": "moon"
+  },
+  {
+    "id": "d39",
+    "img": "cards2/d39.svg",
+    "title": "Торт и ключ",
+    "a": "cake",
+    "b": "key-round"
+  },
+  {
+    "id": "d40",
+    "img": "cards2/d40.svg",
+    "title": "Мороженое и солнце",
+    "a": "ice-cream-cone",
+    "b": "sun"
+  },
+  {
+    "id": "d41",
+    "img": "cards2/d41.svg",
+    "title": "Кофе и часы",
+    "a": "coffee",
+    "b": "clock"
+  },
+  {
+    "id": "d42",
+    "img": "cards2/d42.svg",
+    "title": "Попкорн и глаз",
+    "a": "popcorn",
+    "b": "eye"
+  },
+  {
+    "id": "d43",
+    "img": "cards2/d43.svg",
+    "title": "Подарок и кот",
+    "a": "gift",
+    "b": "cat"
+  },
+  {
+    "id": "d44",
+    "img": "cards2/d44.svg",
+    "title": "Музыка и рыба",
+    "a": "music",
+    "b": "fish"
+  },
+  {
+    "id": "d45",
+    "img": "cards2/d45.svg",
+    "title": "Микрофон и корона",
+    "a": "mic",
+    "b": "crown"
+  },
+  {
+    "id": "d46",
+    "img": "cards2/d46.svg",
+    "title": "Фонарик и белка",
+    "a": "flashlight",
+    "b": "squirrel"
+  },
+  {
+    "id": "d47",
+    "img": "cards2/d47.svg",
+    "title": "Компас и перо",
+    "a": "compass",
+    "b": "feather"
+  },
+  {
+    "id": "d48",
+    "img": "cards2/d48.svg",
+    "title": "Ключ и дверь",
+    "a": "key-round",
+    "b": "door-open"
+  },
+  {
+    "id": "d49",
+    "img": "cards2/d49.svg",
+    "title": "Корона и якорь",
+    "a": "crown",
+    "b": "anchor"
+  },
+  {
+    "id": "d50",
+    "img": "cards2/d50.svg",
+    "title": "Рыба и воздушный шар",
+    "a": "fish",
+    "b": "balloon"
+  },
+  {
+    "id": "d51",
+    "img": "cards2/d51.svg",
+    "title": "Черепаха и ракета",
+    "a": "turtle",
+    "b": "rocket"
+  },
+  {
+    "id": "d52",
+    "img": "cards2/d52.svg",
+    "title": "Призрак и колокольчик",
+    "a": "ghost",
+    "b": "bell"
+  },
+  {
+    "id": "d53",
+    "img": "cards2/d53.svg",
+    "title": "Росток и ножницы",
+    "a": "plant-pot",
+    "b": "scissors"
+  },
+  {
+    "id": "d54",
+    "img": "cards2/d54.svg",
+    "title": "След и корона",
+    "a": "paw-print",
+    "b": "crown"
+  },
+  {
+    "id": "d55",
+    "img": "cards2/d55.svg",
+    "title": "Кость и луна",
+    "a": "bone",
+    "b": "moon"
+  },
+  {
+    "id": "d56",
+    "img": "cards2/d56.svg",
+    "title": "Торт и звезда",
+    "a": "cake",
+    "b": "star"
+  },
+  {
+    "id": "d57",
+    "img": "cards2/d57.svg",
+    "title": "Лестница и звезда",
+    "a": "stairs-arrow-up-right",
+    "b": "star"
+  },
+  {
+    "id": "d58",
+    "img": "cards2/d58.svg",
+    "title": "Лист и часы",
+    "a": "leaf",
+    "b": "clock"
+  },
+  {
+    "id": "d59",
+    "img": "cards2/d59.svg",
+    "title": "Вишня и ключ",
+    "a": "cherry",
+    "b": "key-round"
+  },
+  {
+    "id": "d60",
+    "img": "cards2/d60.svg",
+    "title": "Кролик и луна",
+    "a": "rabbit",
+    "b": "moon"
+  }
+]

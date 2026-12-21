@@ -36,11 +36,11 @@ function connectMultiMqtt(prefix){
 function makeCode(){ const A='ABCDEFGHJKLMNPQRSTUVWXYZ'; let c=''; for(let i=0;i<4;i++) c += A[Math.floor(Math.random()*A.length)]; return c; }
 function baseTopics(code){ return {state:'stol2026/'+code+'/state', act:'stol2026/'+code+'/act', word:'stol2026/'+code+'/word', deny:'stol2026/'+code+'/deny', draw:'stol2026/'+code+'/draw', close:'stol2026/'+code+'/close'}; }
 function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function hostStateFor(viewerId){ const r=hostRoom; return {code:r.code, hostId:r.hostId, game:r.game, gameVotes:r.gameVotes||{}, phase:r.phase, turn:r.turn, die:r.die, winnerId:r.winnerId, players:r.players.map(p=>({id:p.id,name:p.name,pos:p.pos,score:p.score,connected:!r.away||!r.away[p.id]})), pending:r.pending?{byId:r.pending.byId,color:r.pending.color,deadline:r.pending.deadline,word:r.pending.byId===viewerId?r.pending.word:null}:null, lastResult:r.lastResult, draw:r.draw, board:r.board, finish:25, turnMs:90000, dany:r.dany?danyPublic(viewerId):null}; }
+function hostStateFor(viewerId){ const r=hostRoom; return {code:r.code, hostId:r.hostId, game:r.game, gameVotes:r.gameVotes||{}, teamOf:r.teamOf||{}, teamScore:r.teamScore||[0,0], teamPos:r.teamPos||[0,0], winnerTeam:r.winnerTeam??null, phase:r.phase, turn:r.turn, die:r.die, winnerId:r.winnerId, players:r.players.map(p=>({id:p.id,name:p.name,pos:p.pos,score:p.score,connected:!r.away||!r.away[p.id]})), pending:r.pending?{byId:r.pending.byId,color:r.pending.color,deadline:r.pending.deadline,team:r.pending.team,word:r.pending.byId===viewerId?r.pending.word:null}:null, lastResult:r.lastResult, draw:r.draw, board:r.board, finish:25, turnMs:90000, dany:r.dany?danyPublic(viewerId):null}; }
 const MEMORY_CARDS=[
-{id:'c01',img:'cards/c01.jpg'},{id:'c02',img:'cards/c02.jpg'},{id:'c03',img:'cards/c03.jpg'},{id:'c04',img:'cards/c04.jpg'},{id:'c05',img:'cards/c05.jpg'},{id:'c06',img:'cards/c06.jpg'},{id:'c07',img:'cards/c07.jpg'},{id:'c08',img:'cards/c08.jpg'},{id:'c09',img:'cards/c09.jpg'},{id:'c10',img:'cards/c10.jpg'},{id:'c11',img:'cards/c11.jpg'},{id:'c12',img:'cards/c12.jpg'},{id:'c13',img:'cards/c13.jpg'},{id:'c14',img:'cards/c14.jpg'},{id:'c15',img:'cards/c15.jpg'},{id:'c16',img:'cards/c16.jpg'},{id:'c17',img:'cards/c17.jpg'},{id:'c18',img:'cards/c18.jpg'},{id:'c19',img:'cards/c19.jpg'},{id:'c20',img:'cards/c20.jpg'},{id:'c21',img:'cards/c21.jpg'},{id:'c22',img:'cards/c22.jpg'},{id:'c23',img:'cards/c23.jpg'},{id:'c24',img:'cards/c24.jpg'},{id:'c25',img:'cards/c25.jpg'},{id:'c26',img:'cards/c26.jpg'},{id:'c27',img:'cards/c27.jpg'},{id:'c28',img:'cards/c28.jpg'},{id:'c29',img:'cards/c29.jpg'},{id:'c30',img:'cards/c30.jpg'},{id:'c31',img:'cards/c31.jpg'},{id:'c32',img:'cards/c32.jpg'},{id:'c33',img:'cards/c33.jpg'}];
+{id:'d01',img:'cards2/d01.svg',title:'Глаз и ключ'},{id:'d02',img:'cards2/d02.svg',title:'Луна и дверь'},{id:'d03',img:'cards2/d03.svg',title:'Рыба и корона'},{id:'d04',img:'cards2/d04.svg',title:'Ладонь и звезда'},{id:'d05',img:'cards2/d05.svg',title:'Часы и цветок'},{id:'d06',img:'cards2/d06.svg',title:'Ножницы и лампочка'},{id:'d07',img:'cards2/d07.svg',title:'Ухо и пламя'},{id:'d08',img:'cards2/d08.svg',title:'Кораблик и будильник'},{id:'d09',img:'cards2/d09.svg',title:'Шар и черепаха'},{id:'d10',img:'cards2/d10.svg',title:'Зонт и волны'},{id:'d11',img:'cards2/d11.svg',title:'Лестница в облаках'},{id:'d12',img:'cards2/d12.svg',title:'Сердце и замок'},{id:'d13',img:'cards2/d13.svg',title:'Улитка и ракета'},{id:'d14',img:'cards2/d14.svg',title:'Птица и карта'},{id:'d15',img:'cards2/d15.svg',title:'Кот и рыба'},{id:'d16',img:'cards2/d16.svg',title:'Снег и солнце'},{id:'d17',img:'cards2/d17.svg',title:'Якорь и перо'},{id:'d18',img:'cards2/d18.svg',title:'Наушники и звонок'},{id:'d19',img:'cards2/d19.svg',title:'Кость и цветок'},{id:'d20',img:'cards2/d20.svg',title:'Перо и корона'},{id:'d21',img:'cards2/d21.svg',title:'Звонок и дверь'},{id:'d22',img:'cards2/d22.svg',title:'Карандаш и облако'},{id:'d23',img:'cards2/d23.svg',title:'Яблоко и жук'},{id:'d24',img:'cards2/d24.svg',title:'Вишня и ракета'},{id:'d25',img:'cards2/d25.svg',title:'Сосна и луна'},{id:'d26',img:'cards2/d26.svg',title:'Палатка и звезда'},{id:'d27',img:'cards2/d27.svg',title:'Поезд и ключ'},{id:'d28',img:'cards2/d28.svg',title:'Лестница и время'},{id:'d29',img:'cards2/d29.svg',title:'Камера и глаз'},{id:'d30',img:'cards2/d30.svg',title:'Книга и птица'},{id:'d31',img:'cards2/d31.svg',title:'Телефон и призрак'},{id:'d32',img:'cards2/d32.svg',title:'Компас и сердце'},{id:'d33',img:'cards2/d33.svg',title:'Замок и кролик'},{id:'d34',img:'cards2/d34.svg',title:'Карта и компас'},{id:'d35',img:'cards2/d35.svg',title:'Солнце и зонт'},{id:'d36',img:'cards2/d36.svg',title:'Дождь и росток'},{id:'d37',img:'cards2/d37.svg',title:'Череп и цветок'},{id:'d38',img:'cards2/d38.svg',title:'Очки и луна'},{id:'d39',img:'cards2/d39.svg',title:'Торт и ключ'},{id:'d40',img:'cards2/d40.svg',title:'Мороженое и солнце'},{id:'d41',img:'cards2/d41.svg',title:'Кофе и часы'},{id:'d42',img:'cards2/d42.svg',title:'Попкорн и глаз'},{id:'d43',img:'cards2/d43.svg',title:'Подарок и кот'},{id:'d44',img:'cards2/d44.svg',title:'Музыка и рыба'},{id:'d45',img:'cards2/d45.svg',title:'Микрофон и корона'},{id:'d46',img:'cards2/d46.svg',title:'Фонарик и белка'},{id:'d47',img:'cards2/d47.svg',title:'Компас и перо'},{id:'d48',img:'cards2/d48.svg',title:'Ключ и дверь'},{id:'d49',img:'cards2/d49.svg',title:'Корона и якорь'},{id:'d50',img:'cards2/d50.svg',title:'Рыба и воздушный шар'},{id:'d51',img:'cards2/d51.svg',title:'Черепаха и ракета'},{id:'d52',img:'cards2/d52.svg',title:'Призрак и колокольчик'},{id:'d53',img:'cards2/d53.svg',title:'Росток и ножницы'},{id:'d54',img:'cards2/d54.svg',title:'След и корона'},{id:'d55',img:'cards2/d55.svg',title:'Кость и луна'},{id:'d56',img:'cards2/d56.svg',title:'Торт и звезда'},{id:'d57',img:'cards2/d57.svg',title:'Лестница и звезда'},{id:'d58',img:'cards2/d58.svg',title:'Лист и часы'},{id:'d59',img:'cards2/d59.svg',title:'Вишня и ключ'},{id:'d60',img:'cards2/d60.svg',title:'Кролик и луна'}];
 function memCard(id){ return MEMORY_CARDS.find(c=>c.id===id)||{id,img:''}; }
-function danyPublic(viewerId){ const r=hostRoom; const d=r.dany; if(!d) return null; const n=r.players.length; const active=r.players[d.activeIdx], judge=r.players[(d.activeIdx+1)%n]; const reveal=(r.phase==='dany_reveal'||r.phase==='dany_end'); return {activeId:active.id,judgeId:judge.id,success:d.success,fail:d.fail,round:d.round,ideaWords:d.ideaWords,chosen:d.chosen,hand:viewerId===active.id?d.hand:null,secretIdx:(viewerId===active.id||reveal)?d.secretIdx:null,youAreDany:viewerId===d.danyId,danyId:(r.phase==='dany_end'?d.danyId:null),guessIdx:d.guessIdx,votes:d.votes,myVote:d.votes[viewerId]||null,finalResult:d.finalResult||null}; }
+function danyPublic(viewerId){ const r=hostRoom; const d=r.dany; if(!d) return null; const n=r.players.length; const active=r.players[d.activeIdx], judge=r.players[(d.activeIdx+1)%n]; const reveal=(r.phase==='dany_reveal'||r.phase==='dany_end'); return {activeId:active.id,judgeId:judge.id,success:d.success,fail:d.fail,round:d.round,ideaWords:d.ideaWords,chosen:d.chosen,layout:d.layout||[],hand:viewerId===active.id?d.hand:null,secretIdx:(viewerId===active.id||reveal)?d.secretIdx:null,youAreDany:viewerId===d.danyId,danyId:(r.phase==='dany_end'?d.danyId:null),guessIdx:d.guessIdx,votes:d.votes,myVote:d.votes[viewerId]||null,finalResult:d.finalResult||null}; }
 const DANY_IDEAS=[
 ['космос','звезда','ракета','планета','спутник'],
 ['лето','пляж','море','солнце','загар'],
@@ -64,13 +64,30 @@ const DANY_IDEAS=[
 ['море','рыба','лодка','якорь','шторм'],
 ['инопланетянин','тарелка','ферма','корова','похищение']
 ];
-function danyDeal(r){ const d=r.dany; d.ideaWords=[...DANY_IDEAS[Math.floor(Math.random()*DANY_IDEAS.length)]]; d.secretIdx=Math.floor(Math.random()*5); d.hand=shuffleArr(MEMORY_CARDS.map(c=>c.id)).slice(0,7); d.chosen=[]; d.guessIdx=null; d.votes={}; r.phase='dany_build'; }
+function danyDeal(r){ const d=r.dany; d.ideaWords=[...DANY_IDEAS[Math.floor(Math.random()*DANY_IDEAS.length)]]; d.secretIdx=Math.floor(Math.random()*5); d.hand=shuffleArr(MEMORY_CARDS.map(c=>c.id)).slice(0,7); d.chosen=[]; d.layout=[]; d.guessIdx=null; d.votes={}; r.phase='dany_build'; }
 function danyStart(r){ const d={danyId:r.players[Math.floor(Math.random()*r.players.length)].id,activeIdx:Math.floor(Math.random()*r.players.length),success:0,fail:0,round:1,finalResult:null}; r.dany=d; r.die=null; r.pending=null; r.draw=[]; r.winnerId=null; r.lastResult=null; hostClearTimer(); danyDeal(r); return ''; }
 function danyTally(r){ const d=r.dany; const tally={}; for(const v of Object.values(d.votes)) tally[v]=(tally[v]||0)+1; let best=null,max=0,tie=false; for(const [id,c] of Object.entries(tally)){ if(c>max){best=id;max=c;tie=false;} else if(c===max) tie=true; } const danyWon = tie ? true : best===d.danyId; d.finalResult={type:'final',danyId:d.danyId,votedOut:best,tie,danyWon}; r.phase='dany_end'; }
 function hostClearTimer(){ if(hostTimer){ clearTimeout(hostTimer); hostTimer=null; } }
 function hostPickWord(color){ const r=hostRoom; const list=(WORDS && WORDS[color]) || ['СЛОВО']; let bag=r.wordBags[color]; if(!bag||!bag.length){ bag=shuffleArr(list.map((_,i)=>i)); r.wordBags[color]=bag; } return list[bag.pop()]; }
 function hostFinish(ok){ const r=hostRoom; const pend=r.pending; if(!pend) return; const who=r.players.find(p=>p.id===pend.byId); r.lastResult={ok,word:pend.word,color:pend.color,byId:pend.byId,byName:who?who.name:''}; if(ok&&who){ who.score++; if(who.pos<r.finish) who.pos++; if(who.pos>=r.finish){ r.winnerId=who.id; r.phase='ended'; r.pending=null; r.die=null; r.draw=[]; hostClearTimer(); return; } } r.phase='roll'; r.turn=(r.turn+1)%r.players.length; r.die=null; r.pending=null; r.draw=[]; hostClearTimer(); }
-function hostArmTimer(){ hostClearTimer(); hostTimer=setTimeout(()=>{ if(hostRoom && hostRoom.phase==='explain' && hostRoom.pending){ hostFinish(false); hostBroadcast(); } }, 90150); }
+function teamName(i){ return i===0 ? 'Команда A' : 'Команда B'; }
+function hostInitTeams(r){ r.teamOf={}; r.players.forEach((p,i)=>r.teamOf[p.id]=i%2); r.teamScore=[0,0]; r.teamPos=[0,0]; r.winnerTeam=null; }
+function hostNextTeamPlayer(r){
+  const oldId=r.players[r.turn]?.id; const oldT=r.teamOf[oldId] ?? 0; const other=1-oldT;
+  let members=r.players.filter(p=>r.teamOf[p.id]===other); if(!members.length) members=r.players;
+  const pool=members.length>1 ? members.filter(p=>p.id!==oldId) : members;
+  r.turn=r.players.indexOf(pool[Math.floor(Math.random()*pool.length)]);
+}
+function hostColorTurnEnd(r, ok, winTeam){
+  const p=r.pending; if(!p) return;
+  const who=r.players.find(x=>x.id===p.byId);
+  r.lastResult={ok:!!ok, draw:!ok, word:p.word, color:p.color, byId:p.byId, byName:who?who.name:'', team:winTeam, steal:r.phase==='steal'};
+  if(ok && winTeam!==null && winTeam!==undefined) r.teamScore[winTeam]=(r.teamScore[winTeam]||0)+1;
+  r.phase='roll'; hostNextTeamPlayer(r); r.die=null; r.pending=null; r.draw=[]; hostClearTimer();
+}
+function hostBeginSteal(){ const r=hostRoom; if(!r||r.phase!=='explain'||!r.pending) return; r.phase='steal'; r.pending.deadline=Date.now()+60000; hostArmTimer(); }
+function hostColorTimeout(){ const r=hostRoom; if(!r||!r.pending) return; if(r.phase==='explain') hostBeginSteal(); else if(r.phase==='steal') hostColorTurnEnd(r,false,null); hostBroadcast(); }
+function hostArmTimer(){ hostClearTimer(); if(!hostRoom||!hostRoom.pending) return; const ms=Math.max(0,hostRoom.pending.deadline-Date.now()); hostTimer=setTimeout(()=>{ if(hostRoom && hostRoom.pending) hostColorTimeout(); }, ms); }
 function lobbyGameResult(r){ const v=r.gameVotes||{}; let c=0,d=0; for(const p of r.players){ if(v[p.id]==='colors') c++; else if(v[p.id]==='dany') d++; } if(d>c) return 'dany'; if(c>d) return 'colors'; if(v[r.hostId]) return v[r.hostId]; return r.game||'colors'; }
 function hostAct(msg){
   const r=hostRoom; if(!r) return 'Нет комнаты';
@@ -79,18 +96,18 @@ function hostAct(msg){
   switch(msg.type){
     case 'voteGame': if(r.phase!=='lobby') return 'Игра уже идёт'; if(msg.game!=='colors'&&msg.game!=='dany') return 'Нет такой игры'; r.gameVotes=r.gameVotes||{}; r.gameVotes[pid]=msg.game; r.game=lobbyGameResult(r); return '';
     case 'setGame': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.phase!=='lobby') return 'Игра уже идёт'; if(msg.game==='colors'||msg.game==='dany') r.game=msg.game; return '';
-    case 'danyShow': { const d=r.dany; if(!d||r.phase!=='dany_build') return 'Сейчас нельзя'; if(pid!==r.players[d.activeIdx].id) return 'Карты выбирает только активный игрок'; if(!Array.isArray(msg.cards)) return 'Нет карт'; const cards=[...new Set(msg.cards.filter(x=>d.hand.includes(x)))]; if(!cards.length) return 'Выбери хотя бы одну карту'; d.chosen=cards; r.phase='dany_guess'; return ''; }
+    case 'danyShow': { const d=r.dany; if(!d||r.phase!=='dany_build') return 'Сейчас нельзя'; if(pid!==r.players[d.activeIdx].id) return 'Карты выбирает только активный игрок'; if(!Array.isArray(msg.cards)) return 'Нет карт'; const cards=[...new Set(msg.cards.filter(x=>d.hand.includes(x)))]; if(!cards.length) return 'Выбери хотя бы одну карту'; if(Array.isArray(msg.layout)) d.layout=msg.layout.filter(x=>cards.includes(x.id)).map(x=>({id:x.id,x:Math.max(0,Math.min(100,Number(x.x)||50)),y:Math.max(0,Math.min(100,Number(x.y)||50)),rot:((Number(x.rot)||0)%360+360)%360,flip:!!x.flip})); else d.layout=cards.map((id,i)=>({id,x:24+i*12,y:50,rot:0,flip:false})); if(!d.layout.length) d.layout=cards.map((id,i)=>({id,x:24+i*12,y:50,rot:0,flip:false})); d.chosen=d.layout.map(x=>x.id); r.phase='dany_guess'; return ''; }
     case 'danyGuess': { const d=r.dany; if(!d||r.phase!=='dany_guess') return 'Сейчас нельзя'; if(pid!==r.players[(d.activeIdx+1)%r.players.length].id) return 'Ответ называет только решающий'; const idx=Number(msg.idx); if(!Number.isInteger(idx)||idx<0||idx>4) return 'Некорректный ответ'; d.guessIdx=idx; if(idx===d.secretIdx) d.success++; else d.fail++; if(d.success>=6){ r.phase='dany_end'; d.finalResult={type:'success',danyId:d.danyId}; } else if(d.fail>=3){ r.phase='dany_final'; d.votes={}; } else r.phase='dany_reveal'; return ''; }
     case 'danyNext': { const d=r.dany; if(!d||r.phase!=='dany_reveal') return 'Сейчас нельзя'; if(pid!==r.hostId) return 'Только хозяин комнаты'; d.activeIdx=(d.activeIdx+1)%r.players.length; d.round++; danyDeal(r); return ''; }
     case 'danyVote': { const d=r.dany; if(!d||r.phase!=='dany_final') return 'Сейчас нельзя'; if(!r.players.some(p=>p.id===msg.target)) return 'Нет такого игрока'; d.votes[pid]=msg.target; if(Object.keys(d.votes).length>=r.players.length) danyTally(r); return ''; }
-    case 'start': if(pid!==r.hostId) return 'Начать может только хозяин комнаты'; if(r.players.length<2) return 'Нужно хотя бы 2 игрока'; r.game=lobbyGameResult(r); if(r.game==='dany') return danyStart(r); for(const p of r.players){p.pos=0;p.score=0;} r.phase='roll'; r.turn=Math.floor(Math.random()*r.players.length); r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; r.wordBags={}; return '';
-    case 'roll': { if(r.phase!=='roll') return 'Сейчас нельзя бросать кубик'; if(cur.id!==pid) return 'Сейчас не ваш ход'; const die=1+Math.floor(Math.random()*6); r.die=die; player.pos=Math.min(r.finish, player.pos+die); if(player.pos>=r.finish){ r.winnerId=player.id; r.phase='ended'; return ''; } const color=r.board[player.pos-1]; r.pending={byId:player.id,color,word:hostPickWord(color),deadline:Date.now()+90000}; r.phase='explain'; r.draw=[]; hostArmTimer(); return ''; }
-    case 'ok': if(r.phase!=='explain'||!r.pending) return 'Сейчас нечего угадывать'; if(r.pending.byId!==pid) return 'Только объясняющий может подтвердить'; hostFinish(true); return '';
-    case 'fail': if(r.phase!=='explain'||!r.pending) return 'Сейчас нечего угадывать'; if(r.pending.byId!==pid) return 'Только объясняющий может это сделать'; hostFinish(false); return '';
-    case 'skip': if(pid!==r.hostId && pid!==cur.id) return 'Пропустить может хозяин или текущий игрок'; if(r.phase==='explain'){hostFinish(false); return '';} if(r.phase==='roll'){ r.turn=(r.turn+1)%r.players.length; r.die=null; return ''; } return 'Сейчас нечего пропускать';
-    case 'again': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.game==='dany'){ if(r.phase!=='dany_end') return 'Игра ещё идёт'; return danyStart(r); } if(r.phase!=='ended') return 'Игра ещё идёт'; for(const p of r.players){p.pos=0;p.score=0;} r.phase='roll'; r.turn=Math.floor(Math.random()*r.players.length); r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; r.wordBags={}; return '';
-    case 'lobby': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.phase==='lobby') return ''; r.phase='lobby'; r.dany=null; r.gameVotes={}; r.turn=0; r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; hostClearTimer(); for(const p of r.players){p.pos=0;p.score=0;} return '';
-    case 'draw': if(r.phase!=='explain'||!r.pending||r.pending.color!=='blue') return ''; if(r.pending.byId!==pid) return ''; const x=Number(msg.x), y=Number(msg.y); if(msg.op==='start') r.draw.push([[x,y]]); else if(msg.op==='pts'&&Array.isArray(msg.pts)){ if(!r.draw.length) r.draw.push([]); for(const p of msg.pts) r.draw[r.draw.length-1].push(p); } else if(msg.op==='clear') r.draw=[]; else if(msg.op==='undo') r.draw.pop(); return '';
+    case 'start': if(pid!==r.hostId) return 'Начать может только хозяин комнаты'; if(r.players.length<2) return 'Нужно хотя бы 2 игрока'; r.game=lobbyGameResult(r); if(r.game==='dany') return danyStart(r); for(const p of r.players){p.pos=0;p.score=0;} hostInitTeams(r); r.phase='roll'; r.turn=Math.floor(Math.random()*r.players.length); r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; r.wordBags={}; return '';
+    case 'roll': { if(r.phase!=='roll') return 'Сейчас нельзя бросать кубик'; const myTeam=r.teamOf[pid], curTeam=r.teamOf[cur.id]; if(myTeam===undefined) return 'Ты не в команде'; if(myTeam!==curTeam) return 'Сейчас ходит другая команда'; const die=1+Math.floor(Math.random()*6); r.die=die; const pos=Math.min(r.finish, (r.teamPos[curTeam]||0)+die); r.teamPos[curTeam]=pos; if(pos>=r.finish){ r.winnerTeam=curTeam; r.phase='ended'; r.pending=null; r.draw=[]; hostClearTimer(); return ''; } const color=r.board[pos-1]; r.pending={byId:cur.id,color,word:hostPickWord(color),deadline:Date.now()+60000,team:curTeam}; r.phase='explain'; r.draw=[]; hostArmTimer(); return ''; }
+    case 'ok': { if((r.phase!=='explain'&&r.phase!=='steal')||!r.pending) return 'Сейчас нечего угадывать'; const t=r.teamOf[pid]; const allowed=r.phase==='explain' ? t===r.pending.team : t!==r.pending.team; if(!allowed) return r.phase==='explain'?'Сейчас угадывает своя команда':'Сейчас перехватывает другая команда'; hostColorTurnEnd(r,true,t); return ''; }
+    case 'fail': { if((r.phase!=='explain'&&r.phase!=='steal')||!r.pending) return 'Сейчас нечего угадывать'; const t=r.teamOf[pid]; const allowed=r.phase==='explain' ? t===r.pending.team : t!==r.pending.team; if(!allowed && pid!==r.hostId) return 'Сейчас это может сделать только отвечающая команда или хозяин'; if(r.phase==='explain') hostBeginSteal(); else hostColorTurnEnd(r,false,null); return ''; }
+    case 'skip': if(pid!==r.hostId) return 'Пропустить может только хозяин'; if(r.phase==='explain'||r.phase==='steal'){ if(r.phase==='explain') hostBeginSteal(); else hostColorTurnEnd(r,false,null); return ''; } if(r.phase==='roll'){ hostNextTeamPlayer(r); r.die=null; return ''; } return 'Сейчас нечего пропускать';
+    case 'again': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.game==='dany'){ if(r.phase!=='dany_end') return 'Игра ещё идёт'; return danyStart(r); } if(r.phase!=='ended') return 'Игра ещё идёт'; for(const p of r.players){p.pos=0;p.score=0;} hostInitTeams(r); r.phase='roll'; r.turn=Math.floor(Math.random()*r.players.length); r.die=null; r.pending=null; r.winnerId=null; r.lastResult=null; r.draw=[]; r.wordBags={}; return '';
+    case 'lobby': if(pid!==r.hostId) return 'Только хозяин комнаты'; if(r.phase==='lobby') return ''; r.phase='lobby'; r.dany=null; r.gameVotes={}; r.turn=0; r.die=null; r.pending=null; r.winnerId=null; r.winnerTeam=null; r.lastResult=null; r.draw=[]; hostClearTimer(); for(const p of r.players){p.pos=0;p.score=0;} return '';
+    case 'draw': if((r.phase!=='explain'&&r.phase!=='steal')||!r.pending||r.pending.color!=='blue') return ''; if(r.pending.byId!==pid) return ''; const x=Number(msg.x), y=Number(msg.y); if(msg.op==='start') r.draw.push([[x,y]]); else if(msg.op==='pts'&&Array.isArray(msg.pts)){ if(!r.draw.length) r.draw.push([]); for(const p of msg.pts) r.draw[r.draw.length-1].push(p); } else if(msg.op==='clear') r.draw=[]; else if(msg.op==='undo') r.draw.pop(); return '';
     case 'kick': if(pid!==r.hostId||r.phase!=='lobby') return 'Нельзя'; const idx=r.players.findIndex(p=>p.id===msg.playerId); if(idx>=0&&r.players[idx].id!==pid){ const kid=r.players[idx].id; r.players.splice(idx,1); if(r.gameVotes) delete r.gameVotes[kid]; r.game=lobbyGameResult(r); } return '';
     case 'leave': if(pid===r.hostId) return ''; if(r.phase==='lobby'){ r.players=r.players.filter(p=>p.id!==pid); if(r.gameVotes) delete r.gameVotes[pid]; r.game=lobbyGameResult(r); } else { r.away=r.away||{}; r.away[pid]=true; } return '';
     default: return '';
@@ -114,7 +131,7 @@ function startHost(code, hostId, name){
     if(msg.type==='draw'){ const allowed=hostRoom && hostRoom.phase==='explain' && hostRoom.pending && hostRoom.pending.color==='blue' && hostRoom.pending.byId===msg.playerId; if(allowed){ hostPublishDraw(msg); ingestState(hostStateFor(session.id)); } }
     else hostBroadcast(); });
   mqttClient.on('error',e=>console.warn('MQTT',e.message));
-  if(resumedHost && hostRoom.phase==='explain' && hostRoom.pending){ const left=hostRoom.pending.deadline-Date.now(); if(left<=0) hostFinish(false); else { hostClearTimer(); hostTimer=setTimeout(()=>{ if(hostRoom && hostRoom.phase==='explain' && hostRoom.pending){ hostFinish(false); hostBroadcast(); } }, left); } }
+  if(resumedHost && hostRoom.pending && (hostRoom.phase==='explain' || hostRoom.phase==='steal')){ if(hostRoom.pending.deadline<=Date.now()) hostColorTimeout(); else hostArmTimer(); }
   if(hostTicker) clearInterval(hostTicker);
   hostTicker = setInterval(()=>{ if(hostRoom && mqttClient && mqttClient.connected){ mqttClient.subscribe(topics.act,{qos:1}); hostBroadcast(); } }, 2500);
 }
@@ -266,7 +283,7 @@ function renderHome(prefillCode){
   });
 }
 function stateSig(s){
-  return JSON.stringify([s.phase, s.turn, s.die, s.winnerId, s.lastResult, s.game, s.gameVotes, s.dany, s.players.map(p=>[p.id,p.name,p.pos,p.score,p.connected]), s.pending && [s.pending.byId, s.pending.color, s.pending.deadline, s.pending.word]]);
+  return JSON.stringify([s.phase, s.turn, s.die, s.winnerId, s.lastResult, s.game, s.gameVotes, s.teamOf, s.teamScore, s.teamPos, s.winnerTeam, s.dany, s.players.map(p=>[p.id,p.name,p.pos,p.score,p.connected]), s.pending && [s.pending.byId, s.pending.color, s.pending.deadline, s.pending.word]]);
 }
 function ingestState(s){ removeJoinStatus();
 
@@ -336,32 +353,34 @@ function spiralPositions(){
 }
 function boardCellsHtml(){
   const pos=spiralPositions(); const cur = state.phase === 'ended' ? null : state.players[state.turn];
+  const actTeam=cur && state.teamOf ? state.teamOf[cur.id] : -1;
+  const tp=state.teamPos||[0,0];
   return state.board.map((col, i) => {
-    const n = i + 1; const here = state.players.filter(p => p.pos === n);
-    const pawns = here.map(p => `<span class="pawn" style="--pc:${PLAYER_COLORS[state.players.indexOf(p)%4]}" title="${esc(p.name)}">${esc((p.name||'?').slice(0,1).toUpperCase())}</span>`).join('');
+    const n = i + 1; const at=[0,1].filter(t=>tp[t]===n);
+    const pawns = at.map(t=>`<span class="pawn teamPawn teamPawn${t}" title="${teamName(t)}">${t===0?'A':'B'}</span>`).join('');
     const tag = i===0 ? '<span class="cellTag">СТАРТ</span>' : (i===state.board.length-1 ? '<span class="cellTag">ФИНИШ</span>' : '');
-    const [rr,cc]=pos[i]; const isCur = cur && here.some(p=>p.id===cur.id);
-    return `<div class="cell ${col}${here.length?' hasPawn':''}${isCur?' currentCell':''}" style="grid-row:${rr+1};grid-column:${cc+1}"><span class="cellNum">${n}</span>${tag}<div class="cellPawns">${pawns}</div></div>`;
+    const [rr,cc]=pos[i]; const isCur = at.includes(actTeam);
+    return `<div class="cell ${col}${at.length?' hasPawn':''}${isCur?' currentCell':''}" style="grid-row:${rr+1};grid-column:${cc+1}"><span class="cellNum">${n}</span>${tag}<div class="cellPawns">${pawns}</div></div>`;
   }).join('');
 }
 
 function playersHtml(){
   const cur = state.phase === 'ended' ? null : state.players[state.turn];
-  return state.players.map((p,i)=>{
-    const isCur = cur && p.id === cur.id;
-    const isMe = p.id === session.id;
-    const pct = Math.max(0, Math.min(100, Math.round((p.pos / (state.finish || 25)) * 100)));
-    return `<div class="pcard${isCur ? ' current' : ''}${isMe ? ' me' : ''}${p.connected === false ? ' disconnected' : ''}">
-      <div class="pavatar"><span class="avatar" style="--pc:${PLAYER_COLORS[i%4]}">${esc((p.name||'?').slice(0,1).toUpperCase())}</span><span class="pname">${esc(p.name)}</span>${isMe ? '<em class="meBadge">ты</em>' : ''}</div>
-      <div class="pstats"><strong>${p.score}</strong><span>очк.</span><i>·</i><span>${p.pos} / ${state.finish || 25}</span>${isCur ? '<span class="turnBadge">ходит</span>' : ''}${p.connected === false ? '<span class="offline">нет связи</span>' : ''}</div>
-      <div class="pbar"><i style="width:${pct}%"></i></div>
-    </div>`;
+  const activeTeam = cur && state.teamOf ? state.teamOf[cur.id] : 0;
+  return [0,1].map(t=>{
+    const members = state.players.filter(p=>(state.teamOf?.[p.id] ?? (state.players.indexOf(p)%2))===t);
+    const avs = members.map(p=>`<span class="teamAva" style="--pc:${PLAYER_COLORS[state.players.indexOf(p)%4]}" title="${esc(p.name)}">${esc((p.name||'?').slice(0,1).toUpperCase())}</span>`).join('');
+    const score=(state.teamScore&&state.teamScore[t])||0; const pos=(state.teamPos&&state.teamPos[t])||0;
+    const pct=Math.max(0,Math.min(100,Math.round(pos/(state.finish||25)*100)));
+    return `<div class="teamCard teamCard${t} ${t===activeTeam?'active':''}"><div class="teamHead"><span class="teamName">${teamName(t)}</span>${t===activeTeam?'<span class="teamTurnBadge">ходит</span>':''}</div><div class="teamBody"><div class="teamMembers">${avs||'<span class="muted small">пусто</span>'}</div><div class="teamScore"><b>${score}</b><span>очк.</span></div></div><div class="teamFoot"><span>клетка ${pos} / ${state.finish||25}</span><span class="teamBar"><i style="width:${pct}%"></i></span></div></div>`;
   }).join('');
 }
 function lastResultHtml(){
-  if (!state.lastResult) return '';
-  const r = state.lastResult;
-  return `<div class="lastResult ${r.ok ? 'ok' : 'miss'}"><span class="lrIcon">${r.ok ? '✓' : '✕'}</span><div class="lrBody"><b>${r.ok ? 'Угадали!' : 'Не угадали'}</b><span>Слово «${esc(r.word)}» · объяснял(а) ${esc(r.byName)}</span></div></div>`;
+  if(!state.lastResult) return '';
+  const r=state.lastResult;
+  const tn=(r.team===0||r.team===1)?teamName(r.team):'';
+  const detail=r.ok ? `Угадала ${tn} · слово «${esc(r.word)}» · объяснял(а) ${esc(r.byName)}` : `Никто не угадал · слово «${esc(r.word)}» — ничья в раунде`;
+  return `<div class="lastResult ${r.ok?'ok':'miss'}"><span class="lrIcon">${r.ok?'✓':'='}</span><div class="lrBody"><b>${r.ok?'Раунд взят!':'Ничья в раунде'}</b><span>${detail}</span></div></div>`;
 }
 function dieFaceHtml(n){
   const dots = ({1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]})[n] || [];
@@ -374,33 +393,36 @@ function confettiHtml(n){
 }
 function turnHtml(){
   const cur = state.players[state.turn] || state.players[0];
+  const activeTeam = state.teamOf ? state.teamOf[cur.id] : 0;
+  const myTeam = state.teamOf ? state.teamOf[session.id] : 0;
   if (state.phase === 'ended') {
-    const w = state.players.find(p => p.id === state.winnerId);
-    const isHost = state.hostId === session.id;
-    const rows = [...state.players].sort((a,b)=>b.score-a.score || b.pos-a.pos).map((p,i)=>`<tr><td><span class="rankNo">${i+1}</span>${esc(p.name)}</td><td><b>${p.score}</b></td><td>${p.pos}</td></tr>`).join('');
-    return `<div class="winnerBox">${confettiHtml(34)}<div class="trophy">🏆</div><div class="eyebrow">ФИНИШ</div><h2>${esc(w ? w.name : 'Победа')} <em>побеждает!</em></h2><table class="scoreTable"><thead><tr><th>Игрок</th><th>Очки</th><th>Клетка</th></tr></thead><tbody>${rows}</tbody></table>${lastResultHtml()}<div class="endBtns">${isHost ? '<button class="btn primary" data-act="again">↻ Играть ещё</button><button class="btn" data-act="lobby">В лобби</button>' : '<span class="muted small">Хозяин комнаты может начать ещё раз.</span>'}</div></div>`;
+    const wTeam = state.winnerTeam ?? 0; const isHost = state.hostId === session.id;
+    const rows = [0,1].map(t=>{
+      const mem = state.players.filter(p=>state.teamOf[p.id]===t).map(p=>esc(p.name)).join(', ');
+      return `<div class="resultTeam ${t===wTeam?'win':''}"><div class="rtName">${teamName(t)}${t===wTeam?' <em>🏆</em>':''}</div><div class="rtMembers">${mem}</div><div class="rtScore"><b>${state.teamScore[t]||0}</b><small>очк.</small></div></div>`;
+    }).join('');
+    return `<div class="winnerBox">${confettiHtml(34)}<div class="trophy">🏆</div><div class="eyebrow">ПОБЕДА</div><h2>${teamName(wTeam)} <em>забирает партию!</em></h2><div class="teamResults">${rows}</div>${lastResultHtml()}<div class="endBtns">${isHost ? '<button class="btn primary" data-act="again">↻ Играть ещё</button><button class="btn" data-act="lobby">В лобби</button>' : '<span class="muted small">Хозяин комнаты может начать ещё раз.</span>'}</div></div>`;
   }
   if (state.phase === 'roll') {
-    if (cur.id === session.id) return `<div class="turnHero"><div class="eyebrow">ТВОЙ ХОД</div><h2>Бросай кубик!</h2><p class="hint">Фишка пойдёт вперёд. Клетка подскажет цвет и способ объяснения.</p><div class="diceShow">${dieFaceHtml(5)}</div><button class="btn primary big dice" data-act="roll">🎲 Бросить кубик</button>${lastResultHtml()}</div>`;
-    return `<div class="turnHero waitHero"><div class="eyebrow">СЕЙЧАС ХОДИТ</div><div class="bigAva" style="--pc:${PLAYER_COLORS[state.players.indexOf(cur)%4]}">${esc((cur.name||'?').slice(0,1).toUpperCase())}</div><h2>${esc(cur.name)}</h2><p class="hint">Кубик бросает ${esc(cur.name)} — кнопка только на его экране.</p><div class="thinkingDots"><i></i><i></i><i></i></div>${lastResultHtml()}${state.hostId===session.id ? '<button class="btn ghost small" data-act="skip">Пропустить ход</button>' : ''}</div>`;
+    if (myTeam === activeTeam) return `<div class="turnHero"><div class="eyebrow">ХОДИТ ${teamName(activeTeam).toUpperCase()}</div><h2>Бросайте кубик!</h2><p class="hint">Любой игрок вашей команды может нажать. Фишка команды пойдёт вперёд, клетка подскажет цвет и способ объяснения.</p><div class="diceShow">${dieFaceHtml(5)}</div><button class="btn primary big dice" data-act="roll">🎲 Бросить кубик</button>${lastResultHtml()}</div>`;
+    return `<div class="turnHero waitHero"><div class="eyebrow">СЕЙЧАС ХОДИТ</div><div class="bigTeamTag teamTag${activeTeam}">${teamName(activeTeam)}</div><p class="hint">Кубик бросает <b>${esc(cur.name)}</b> из ${teamName(activeTeam)}. Ждём…</p><div class="thinkingDots"><i></i><i></i><i></i></div>${lastResultHtml()}${state.hostId===session.id ? '<button class="btn ghost small" data-act="skip">Пропустить ход</button>' : ''}</div>`;
   }
-  if (state.phase === 'explain' && state.pending) {
-    const p = state.pending; const info = COLOR_INFO[p.color] || COLOR_INFO.blue; const mine = p.byId === session.id; const who = state.players.find(x=>x.id===p.byId);
+  if (state.phase === 'explain' || state.phase === 'steal') {
+    const p = state.pending; if(!p) return '';
+    const steal = state.phase === 'steal'; const ansTeam = steal ? 1 - p.team : p.team; const canAnswer = myTeam === ansTeam;
+    const info = COLOR_INFO[p.color] || COLOR_INFO.blue; const mine = p.byId === session.id; const who = state.players.find(x=>x.id===p.byId);
     const parts = String(p.word || '').split('-').filter(Boolean);
     const partsHtml = (mine && p.color === 'red' && parts.length > 1) ? `<div class="partsHint">Части: ${parts.map(esc).join(' + ')} → <b>${esc(p.word.replace(/-/g,''))}</b></div>` : '';
     const wordBlock = mine ? `<div class="wordCard ${p.color}"><div class="wordLabel">ТВОЁ СЛОВО</div><div class="word">${esc(p.word || '…')}</div>${partsHtml}</div>` : `<div class="waitingBox"><div class="waitingIcon">${info.emoji}</div><div><b>${esc(who ? who.name : 'Игрок')} объясняет</b><span>Слушайте, спорьте, угадывайте.</span></div></div>`;
     const canvasBlock = p.color === 'blue' ? `<div class="drawWrap"><canvas id="drawCanvas" class="drawCanvas" width="1000" height="600"></canvas>${mine ? '<div class="drawTools"><button class="btn small" data-act="drawClear">Очистить</button><button class="btn small" data-act="drawUndo">Отменить штрих</button></div>' : ''}</div>` : '';
-    const answerBlock = mine ? `<div class="answerBtns"><button class="btn good" data-act="ok">✅ Угадали</button><button class="btn bad" data-act="fail">❌ Не угадали</button></div>` : '';
-    return `<div class="explainHero explain-${p.color}">
-      <div class="explainTop"><div class="colorBadge ${p.color}">${info.emoji}</div><div class="colorTitle"><div class="eyebrow">ЦВЕТ КЛЕТКИ</div><h2>${esc(info.name)}</h2><div class="colorAction">${esc(info.action)}</div></div><div class="timerRing" id="timerRing" style="--left:100"><span id="timerNum">90</span><small>сек</small></div></div>
-      <div class="timerBarWrap"><div id="timerBar" class="timerBar" style="width:100%"></div></div>
-      ${wordBlock}${canvasBlock}${answerBlock}
-      <p class="microRule">${esc(info.hint)}</p>
-    </div>`;
+    const answerBlock = canAnswer ? `<div class="answerBtns"><button class="btn good" data-act="ok">✅ ${teamName(ansTeam)} угадала</button><button class="btn bad" data-act="fail">✕ Не угадали</button></div>` : `<div class="waitingBox"><div class="waitingIcon">⏳</div><div><b>${teamName(ansTeam)} думает…</b><span>${steal ? 'Это перехват — у вас есть 60 секунд.' : 'У команды есть 60 секунд.'} Слушайте и обсуждайте в Discord.</span></div></div>`;
+    const banner = steal ? `<div class="stealBanner"><span class="stealIcon">↪</span><div><b>ПЕРЕХВАТ!</b><span>Первая команда не угадала за 60 секунд. Теперь 60 секунд есть у ${teamName(ansTeam)}.</span></div></div>` : `<div class="teamStake"><span class="eyebrow">ОБЪЯСНЯЕТ</span><b>${teamName(p.team)}</b><span class="stakeHint">60 секунд на слово · если не угадают — перехват у другой команды</span></div>`;
+    const timer=`<div class="timerRing" id="timerRing" style="--left:100"><span id="timerNum">60</span><small>сек</small></div>`;
+    return `<div class="explainHero explain-${p.color}${steal?' isSteal':''}">${banner}<div class="explainTop"><div class="colorBadge ${p.color}">${info.emoji}</div><div class="colorTitle"><div class="eyebrow">ЦВЕТ КЛЕТКИ</div><h2>${esc(info.name)}</h2><div class="colorAction">${esc(info.action)}</div></div>${timer}</div><div class="timerBarWrap"><div id="timerBar" class="timerBar" style="width:100%"></div></div>${wordBlock}${canvasBlock}${answerBlock}<p class="microRule">${esc(info.hint)}</p></div>`;
   }
   return '';
 }
-let danySel = [], danySelRound = -1;
+let danySel = [], danySelRound = -1, danyLayout = [], danyFocus = null;
 function memCardHtml(id, opts){
   const c = memCard(id); const sel = opts && opts.selected ? ' sel' : '';
   const inner = `<img class="memImg" src="${esc(c.img||'')}" alt="Карта воспоминаний" draggable="false" loading="lazy">`; 
@@ -418,6 +440,26 @@ function danyRulesHtml(open){
     <div class="ruleRow"><span class="ruleChip yellow">КОНЕЦ</span><span>6 верных ответов — личности победили. 3 ошибки — решающий раунд: все голосуют, кто Дэни. Угадали Дэни — победил Дэни, иначе — личности.</span></div>
   </div></details>`;
 }
+function danyBoardHtml(layout, editable){
+  const cards = (layout||[]).map((it,i)=>{
+    const c=memCard(it.id);
+    return `<div class="placedCard${it.flip?' flipped':''}${editable&&danyFocus===it.id?' focused':''}" data-dcid="${esc(it.id)}" style="left:${it.x}%;top:${it.y}%;z-index:${i+1};--rot:${it.rot}deg"><div class="placedInner"><div class="placedFace front"><img src="${esc(c.img||'')}" alt="" draggable="false" loading="lazy"></div><div class="placedFace back"></div></div></div>`;
+  }).join('');
+  return `<div class="danyBoard${editable?' editable':''}${(layout||[]).length?'':' emptyBoard'}" id="danyBoard">${cards||'<div class="danyBoardEmpty">🖼️<br>Перетащи сюда карты из руки</div>'}${editable ? '<span class="danyBoardHint">Перетаскивай · перекрывай · нажми на карту для действий</span>' : ''}</div>`;
+}
+function attachDanyTable(){
+  const board=document.getElementById('danyBoard'); if(!board) return;
+  board.querySelectorAll('.placedCard').forEach(el=>{
+    el.addEventListener('pointerdown', e=>{
+      e.preventDefault(); const id=el.dataset.dcid; const item=danyLayout.find(x=>x.id===id); if(!item) return;
+      const br=board.getBoundingClientRect(); const px=e.clientX, py=e.clientY; const ox=item.x, oy=item.y; let moved=false;
+      try{ el.setPointerCapture(e.pointerId); }catch{}
+      const mv=ev=>{ const dx=(ev.clientX-px)/br.width*100, dy=(ev.clientY-py)/br.height*100; if(Math.abs(dx)>1||Math.abs(dy)>1) moved=true; item.x=Math.max(8,Math.min(92,ox+dx)); item.y=Math.max(8,Math.min(92,oy+dy)); el.style.left=item.x+'%'; el.style.top=item.y+'%'; };
+      const up=()=>{ el.removeEventListener('pointermove',mv); el.removeEventListener('pointerup',up); el.removeEventListener('pointercancel',up); if(moved) danyFocus=id; else danyFocus=(danyFocus===id?null:id); renderDany(); };
+      el.addEventListener('pointermove',mv); el.addEventListener('pointerup',up); el.addEventListener('pointercancel',up);
+    });
+  });
+}
 function danyStepsHtml(phase){
   const idx = phase==='dany_build'?0 : phase==='dany_guess'?1 : phase==='dany_reveal'?2 : 3;
   const labels=['Подсказка','Разговор','Вердикт','Голос'];
@@ -432,24 +474,27 @@ function renderDany(){
   const active = state.players.find(p=>p.id===d.activeId) || state.players[0];
   const judge = state.players.find(p=>p.id===d.judgeId) || state.players[0];
   const isHost = state.hostId===session.id;
-  if (danySelRound !== d.round) { danySel = []; danySelRound = d.round; }
+  if (danySelRound !== d.round) { danySel = []; danyLayout = []; danyFocus = null; danySelRound = d.round; }
   let stage = '';
   if (state.phase === 'dany_build') {
     const isActive = session.id === d.activeId;
     if (isActive) {
-      const hand = (d.hand||[]).map(id=>memCardHtml(id,{button:true,selected:danySel.includes(id)})).join('');
-      stage = `<div class="stageHead"><div class="eyebrow">ШАГ 1 · ПОДСКАЗКА</div><h2>Ты — активная личность</h2><p class="hint">Собери подсказку из карт воспоминаний. Выбери карты, которые намекают на тайное слово. Говорить и подсказывать словами нельзя.</p></div>${danyIdeaHtml(d,true)}<div class="handHead"><h3>Карты воспоминаний</h3><span class="handCount">${danySel.length} выбрано</span></div><div class="memGrid">${hand}</div><button class="btn primary big" data-act="danyShow" ${danySel.length ? '' : 'disabled'}>Показать карты всем →</button><p class="microRule">Можно выбрать от 1 до 7 карт. Нажми на карту ещё раз, чтобы снять выбор.</p>`;
+      const selIds = danyLayout.map(x=>x.id);
+      const hand = (d.hand||[]).map(id=>memCardHtml(id,{button:true,selected:selIds.includes(id)})).join('');
+      const editbar = danyFocus ? `<div class="danyEditBar"><span class="editLabel">Карта выбрана</span><button class="btn small" data-act="danyRotate" data-dir="-1">↺ −15°</button><button class="btn small" data-act="danyRotate" data-dir="1">↻ +15°</button><button class="btn small" data-act="danyFlip">🔄 Перевернуть</button><button class="btn small" data-act="danyRemove">✕ Убрать</button></div>` : '@<div class="danyEditBar"><span class="muted small">Нажми на карту на столе, чтобы повернуть, перевернуть или убрать её.</span></div>'.slice(1);
+      stage = `<div class="stageHead"><div class="eyebrow">ШАГ 1 · ПОДСКАЗКА</div><h2>Ты — активная личность</h2><p class="hint">Собери подсказку из карт воспоминаний. Выбери карты, которые намекают на тайное слово. Говорить и подсказывать словами нельзя.</p></div>${danyIdeaHtml(d,true)}<div class="handHead"><h3>Стол подсказки</h3><span class="handCount">${danyLayout.length} карт на столе</span></div>${danyBoardHtml(danyLayout,true)}${editbar}<div class="handHead"><h3>Рука</h3><span class="muted small">Нажми на карту — она появится на столе. Ещё раз — убрать.</span></div><div class="memGrid handGrid">${hand}</div><button class="btn primary big" data-act="danyShow" ${danyLayout.length ? '' : 'disabled'}>Показать карты всем →</button><p class="microRule">Перетаскивай карты по столу и перекрывай друг друга — так можно закрыть часть рисунка. Поворот — ±15°, переворот покажет рубашку.</p>`;
+
     } else {
       stage = `<div class="stageHead"><div class="eyebrow">ШАГ 1 · ПОДСКАЗКА</div><h2>Ходит ${esc(active.name)}</h2><p class="hint">${esc(active.name)} выбирает карты воспоминаний. Подождите немного…</p></div>${danyIdeaHtml(d,false)}<div class="waitingBox"><div class="waitingIcon">🖼️</div><div><b>Готовим подсказку</b><span>Карты появятся на столе, как только активный игрок закончит.</span></div></div><p class="microRule">Активный игрок молчит. Решающий — ${esc(judge.name)} — позже назовёт слово.</p>`;
     }
   } else if (state.phase === 'dany_guess') {
-    const chosen = (d.chosen||[]).map(id=>memCardHtml(id)).join('');
+    const chosenBoard = danyBoardHtml(d.layout || [], false);
     const mineJudge = session.id===d.judgeId;
     const words = d.ideaWords.map((w,i)=>mineJudge ? `<button class="ideaVote" data-act="danyGuess" data-idx="${i}"><span class="voteNo">${i+1}</span>${esc(w)}</button>` : `<span class="ideaWord">${i+1}. ${esc(w)}</span>`).join('');
-    stage = `<div class="stageHead"><div class="eyebrow">ШАГ 2 · РАЗГОВОР</div><h2>Слово за столом</h2><p class="hint">${esc(active.name)} показывает карты воспоминаний. Обсуждайте в Discord. ${mineJudge ? 'Ты — решающий: нажми слово, которое считаешь верным.' : 'Ответ называет решающий — ' + esc(judge.name) + '.'}</p></div><div class="danyTable">${chosen}</div><div class="wordPickTitle"><span>${mineJudge ? 'ТВОЙ ФИНАЛЬНЫЙ ОТВЕТ' : 'ПЯТЬ СЛОВ ИДЕИ'}</span><span class="muted small">${mineJudge ? 'решение окончательное' : 'решающий: ' + esc(judge.name)}</span></div><div class="ideaVoteGrid">${words}</div><p class="microRule">Активный игрок не говорит и не подсказывает словами.</p>`;
+    stage = `<div class="stageHead"><div class="eyebrow">ШАГ 2 · РАЗГОВОР</div><h2>Слово за столом</h2><p class="hint">${esc(active.name)} показывает карты воспоминаний. Обсуждайте в Discord. ${mineJudge ? 'Ты — решающий: нажми слово, которое считаешь верным.' : 'Ответ называет решающий — ' + esc(judge.name) + '.'}</p></div>${chosenBoard}<div class="wordPickTitle"><span>${mineJudge ? 'ТВОЙ ФИНАЛЬНЫЙ ОТВЕТ' : 'ПЯТЬ СЛОВ ИДЕИ'}</span><span class="muted small">${mineJudge ? 'решение окончательное' : 'решающий: ' + esc(judge.name)}</span></div><div class="ideaVoteGrid">${words}</div><p class="microRule">Активный игрок не говорит и не подсказывает словами.</p>`;
   } else if (state.phase === 'dany_reveal') {
     const ok = d.guessIdx===d.secretIdx;
-    stage = `<div class="outcome ${ok ? 'ok' : 'miss'}"><span class="outcomeIcon">${ok ? '✓' : '✕'}</span><div><div class="eyebrow">${ok ? 'ВЕРНО' : 'НЕВЕРНО'}</div><h2>${ok ? 'Личности выиграли раунд' : 'Раунд упущен'}</h2></div></div><p class="hint">Решающий назвал: <b>${esc(d.ideaWords[d.guessIdx]||'—')}</b>. Загаданное слово: <b>${esc(d.ideaWords[d.secretIdx]||'—')}</b>.</p><div class="danyTable">${(d.chosen||[]).map(id=>memCardHtml(id)).join('')}</div>${isHost ? `<button class="btn primary big" data-act="danyNext">Следующий раунд →</button>` : '<p class="muted small">Ждём, пока хозяин комнаты начнёт следующий раунд.</p>'}`;
+    stage = `<div class="outcome ${ok ? 'ok' : 'miss'}"><span class="outcomeIcon">${ok ? '✓' : '✕'}</span><div><div class="eyebrow">${ok ? 'ВЕРНО' : 'НЕВЕРНО'}</div><h2>${ok ? 'Личности выиграли раунд' : 'Раунд упущен'}</h2></div></div><p class="hint">Решающий назвал: <b>${esc(d.ideaWords[d.guessIdx]||'—')}</b>. Загаданное слово: <b>${esc(d.ideaWords[d.secretIdx]||'—')}</b>.</p>${danyBoardHtml(d.layout || [], false)}${isHost ? `<button class="btn primary big" data-act="danyNext">Следующий раунд →</button>` : '<p class="muted small">Ждём, пока хозяин комнаты начнёт следующий раунд.</p>'}`;
   } else if (state.phase === 'dany_final') {
     const votes = Object.keys(d.votes||{}).length;
     const btns = state.players.filter(p=>p.id!==session.id).map(p=>`<button class="ideaVote ${d.myVote===p.id ? 'selected' : ''}" data-act="danyVote" data-target="${esc(p.id)}">${esc(p.name)}</button>`).join('');
@@ -473,13 +518,14 @@ function renderDany(){
     <section class="card turnPanel danyPanel ${state.phase}">${stage}</section>
     ${danyRulesHtml(false)}
   </div>`;
+  if(state.phase==='dany_build' && session.id===d.activeId) attachDanyTable();
 }
 function renderGame(){
   const atStart = state.players.filter(p=>p.pos===0).map(p=>esc(p.name)).join(', ');
-  const curName = state.phase === 'ended' ? '' : (state.players[state.turn]?.name || '');
+  const curName = state.phase === 'ended' ? '' : (state.teamOf ? teamName(state.teamOf[state.players[state.turn]?.id] ?? 0) : (state.players[state.turn]?.name || ''));
   app.innerHTML = `<div class="screen colorScreen">
     <header class="gameTop"><div class="gameTopBrand"><span class="gameTopDie">🎨</span><div><div class="eyebrow">КОМНАТА ${esc(state.code)}</div><div class="gameTopName">Цветная</div></div></div><div class="roomActions"><button class="btn ghost small" data-act="copy">📋 Ссылка</button><button class="btn ghost small" data-act="leave">Выйти</button></div></header>
-    <div class="gameMetaBar"><span class="metaPill">🎯 Финиш — клетка ${state.finish || 25}</span><span class="metaPill">${state.phase==='ended' ? 'Партия завершена' : 'Ходит: ' + esc(curName)}</span>${atStart ? '<span class="metaPill">На старте: ' + atStart + '</span>' : ''}</div>
+    <div class="gameMetaBar"><span class="metaPill">🎯 Финиш — клетка ${state.finish || 25}</span><span class="metaPill">${state.phase==='ended' ? 'Партия завершена' : 'Команда: ' + esc(curName)}</span>${atStart ? '<span class="metaPill">На старте: ' + atStart + '</span>' : ''}</div>
     <div class="playersRow">${playersHtml()}</div>
     <div class="gameLayout">
       <section class="boardCol"><div class="board">${boardCellsHtml()}</div><p class="boardCaption">Спираль ведёт от СТАРТА к ФИНИШУ в центре. Цвет клетки = способ объяснения.</p></section>
@@ -527,7 +573,7 @@ function updateTimer(){
   if (state.phase !== 'explain' || !state.pending) return;
   const left = Math.max(0, (state.pending.deadline - Date.now()) / 1000);
   el.textContent = String(Math.ceil(left));
-  const pct = Math.max(0, Math.min(100, (left / 90) * 100));
+  const pct = Math.max(0, Math.min(100, (left / 60) * 100));
   const bar = document.getElementById('timerBar'); if (bar) bar.style.width = pct + '%';
   const ring = document.getElementById('timerRing'); if (ring) { ring.style.setProperty('--left', String(pct)); ring.classList.toggle('danger', left <= 15); }
 }
@@ -556,8 +602,11 @@ document.addEventListener('click', async ev => {
   if (a === 'kick') { if (confirm('Убрать игрока из лобби?')) doAction('kick', {playerId:t.dataset.id}); return; }
   if (a === 'roll') return rollDiceAnimated();
   if (a === 'voteGame') return doAction('voteGame', {game:t.dataset.game});
-  if (a === 'danyPick') { const id=t.dataset.id; if (danySel.includes(id)) danySel=danySel.filter(x=>x!==id); else if (danySel.length<7) danySel.push(id); renderDany(); return; }
-  if (a === 'danyShow') return doAction('danyShow', {cards:danySel.slice()});
+  if (a === 'danyPick') { const id=t.dataset.id; if (danySel.includes(id)) { danySel=danySel.filter(x=>x!==id); danyLayout=danyLayout.filter(x=>x.id!==id); if(danyFocus===id) danyFocus=null; } else if (danySel.length<7) { danySel.push(id); const slot=[[34,46],[64,42],[50,26],[25,68],[73,68],[53,64],[45,52]][Math.min(danyLayout.length,6)]; danyLayout.push({id,x:slot[0],y:slot[1],rot:0,flip:false}); danyFocus=id; } renderDany(); return; }
+  if (a === 'danyRotate') { const f=danyLayout.find(x=>x.id===danyFocus); if(f){ f.rot=(f.rot+Number(t.dataset.dir)*15+360)%360; renderDany(); } return; }
+  if (a === 'danyFlip') { const f=danyLayout.find(x=>x.id===danyFocus); if(f){ f.flip=!f.flip; renderDany(); } return; }
+  if (a === 'danyRemove') { if(danyFocus){ danySel=danySel.filter(x=>x!==danyFocus); danyLayout=danyLayout.filter(x=>x.id!==danyFocus); danyFocus=null; renderDany(); } return; }
+  if (a === 'danyShow') return doAction('danyShow', {cards:danyLayout.map(x=>x.id), layout:danyLayout});
   if (a === 'danyGuess') return doAction('danyGuess', {idx:Number(t.dataset.idx)});
   if (a === 'danyNext') return doAction('danyNext');
   if (a === 'danyVote') return doAction('danyVote', {target:t.dataset.target});
