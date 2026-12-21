@@ -95,11 +95,11 @@ function hostAct(msg){
   }
 }
 function hostPublishDraw(msg){ try{ mqttClient.publish(topics.draw, JSON.stringify({op:msg.op,x:msg.x,y:msg.y,pts:msg.pts||null}), {qos:0}); }catch{} }
-function hostBroadcast(){ if(!hostRoom||!mqttClient) return; try{ localStorage.setItem('stol-host-save', JSON.stringify(hostRoom)); }catch{} for(const pl of hostRoom.players) mqttClient.publish(topics.state+'/'+pl.id, JSON.stringify(hostStateFor(pl.id)), {retain:true,qos:1}); if(hostRoom.pending) mqttClient.publish(topics.word+'/'+hostRoom.pending.byId, hostRoom.pending.word, {retain:true,qos:1}); ingestState(hostStateFor(session.id)); }
+function hostBroadcast(){ if(!hostRoom||!mqttClient) return; try{ localStorage.setItem('stol-host-save:'+hostRoom.code, JSON.stringify(hostRoom)); }catch{} for(const pl of hostRoom.players) mqttClient.publish(topics.state+'/'+pl.id, JSON.stringify(hostStateFor(pl.id)), {retain:true,qos:1}); if(hostRoom.pending) mqttClient.publish(topics.word+'/'+hostRoom.pending.byId, hostRoom.pending.word, {retain:true,qos:1}); ingestState(hostStateFor(session.id)); }
 function hostPublishDeny(id, error){ try{ mqttClient.publish(topics.deny, JSON.stringify({id,error}), {qos:1}); }catch{} }
 function startHost(code, hostId, name){
   topics=baseTopics(code); hostInit=false;
-  let savedHost=null; try{ savedHost=JSON.parse(localStorage.getItem('stol-host-save')||'null'); }catch{}
+  let savedHost=null; try{ savedHost=JSON.parse(localStorage.getItem('stol-host-save:'+code)||'null'); }catch{}
   const resumedHost=!!(savedHost && savedHost.code===code && savedHost.hostId===hostId && Array.isArray(savedHost.players) && savedHost.players.some(p=>p.id===hostId));
   hostRoom = resumedHost ? savedHost : {code,hostId,game:'colors',players:[{id:hostId,name,pos:0,score:0}],phase:'lobby',turn:0,die:null,pending:null,winnerId:null,lastResult:null,draw:[],finish:25,board:Array.from({length:25},(_,i)=>COLORS[i%5]),wordBags:{}};
   if(mqttClient){ try{mqttClient.end(true)}catch{} }
@@ -144,7 +144,7 @@ function connectGuest(code){
     else if(t===topics.word+'/'+session.id){ if(state&&state.pending&&state.pending.byId===session.id&&state.pending.word!==str){ state={...state,pending:{...state.pending,word:str}}; ingestState(state); } }
     else if(t===topics.draw){ try{ applyDrawEvent(JSON.parse(str)); }catch(e){} }
     else if(t===topics.close){ try{ const d=JSON.parse(str); if(d.code===session.code && !leaving){ toast('Хозяин закрыл комнату'); clearLocalRoom(); } }catch{} }
-    else if(t===topics.deny){ try{ const d=JSON.parse(str); if(d.id===session.id){ toast(d.error||'Не удалось войти'); localStorage.removeItem('stol-session'); session=null; mqttClient.end(true); mqttClient=null; renderHome(code); } }catch{} }
+    else if(t===topics.deny){ try{ const d=JSON.parse(str); if(d.id===session.id){ toast(d.error||'Не удалось войти'); sessionStorage.removeItem('stol-session'); session=null; mqttClient.end(true); mqttClient=null; renderHome(code); } }catch{} }
   });
   mqttClient.on('error',e=>console.warn('MQTT',e.message));
   setTimeout(()=>{ if(!state){ const hasLink=!!(mqttClient&&mqttClient.connected); toast(hasLink ? 'Связь есть, но хозяин комнаты не отвечает — пробую ещё раз…' : 'Нет связи с сервером комнат. Проверь интернет и обнови страницу.'); } }, 4500);
@@ -158,14 +158,14 @@ function clearLocalRoom(){
   const old = mqttClient; mqttClient = null;
   if(old){ try{ setTimeout(()=>{ try{old.end(true)}catch{} }, 200); }catch{} }
   hostRoom=null; hostInit=false; state=null; lastSig=''; session=null; danySel=[]; danySelRound=-1;
-  try{ localStorage.removeItem('stol-session'); }catch{}
+  try{ sessionStorage.removeItem('stol-session'); }catch{}
   try{ history.replaceState(null,'',location.pathname); }catch{}
   renderHome('');
 }
 function leaveRoom(){
   if(leaving) return; leaving=true;
   const wasHost = !!(session && session.host);
-  if(wasHost) try{ localStorage.removeItem('stol-host-save'); }catch{}
+  if(wasHost && session && session.code) try{ localStorage.removeItem('stol-host-save:'+session.code); }catch{}
   try{
     if(session && wasHost && mqttClient) mqttClient.publish(topics.close, JSON.stringify({code:session.code}), {qos:1});
     else if(session && mqttClient) mqttClient.publish(topics.act, JSON.stringify({type:'leave',playerId:session.id}), {qos:1});
@@ -200,7 +200,7 @@ function renderHome(prefillCode){
   app.innerHTML = `<section class="hero">
     <div class="logo">🎲</div><h1>Стол</h1>
     <p>Настолки на четверых. Голос — в Discord, поле — здесь. Создай комнату и скинь ссылку.</p>
-    <div class="legend"><span><b>🎨</b> рисуй</span><span><b>💡</b> одно слово</span><span><b>💬</b> словами</span><span><b>🧩</b> шарада</span><span><b>🤸</b> пантомима</span></div>
+    <div class="legend"><span><b>🎨</b> рисуй</span><span><b>💡</b> одно слово</span><span><b>💬</b> словами</span><span><b>🧩</b> шарада</span><span><b>🔊</b> звуками</span></div>
   </section>
   <div class="home-grid">
     <form id="createForm" class="card"><h2>Создать комнату</h2>
@@ -220,14 +220,14 @@ function renderHome(prefillCode){
   document.getElementById('createForm').addEventListener('submit', async e => {
     e.preventDefault(); const name = (document.getElementById('cname').value || '').trim().slice(0,20) || 'Игрок';
     const id = newId(); const code = makeCode(); session = {code, id, name, host:true};
-    localStorage.setItem('stol-session', JSON.stringify(session)); localStorage.setItem('stol-name', name);
+    sessionStorage.setItem('stol-session', JSON.stringify(session)); localStorage.setItem('stol-name', name);
     history.replaceState(null, '', '?room=' + encodeURIComponent(code)); startHost(code, id, name);
   });
   document.getElementById('joinForm').addEventListener('submit', e => {
     e.preventDefault(); const code = document.getElementById('jcode').value.trim().toUpperCase(); const name = (document.getElementById('jname').value || '').trim().slice(0,20) || 'Игрок';
     if (!/^[A-Z]{4}$/.test(code)) return toast('Код комнаты — 4 буквы');
     const id = newId(); session = {code, id, name};
-    localStorage.setItem('stol-session', JSON.stringify(session)); localStorage.setItem('stol-name', name);
+    sessionStorage.setItem('stol-session', JSON.stringify(session)); localStorage.setItem('stol-name', name);
     history.replaceState(null, '', '?room=' + encodeURIComponent(code)); connectGuest(code);
   });
 }
@@ -468,15 +468,16 @@ setInterval(updateTimer, 250);
 
 async function boot(){
   try { WORDS = await (await fetch('words.json')).json(); } catch(e) { console.error(e); toast('Не загрузились слова'); }
-  try { session = JSON.parse(localStorage.getItem('stol-session') || 'null'); } catch { session = null; }
+  try { session = JSON.parse(sessionStorage.getItem('stol-session') || 'null'); } catch { session = null; }
   const rp = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
   if (session && session.id && session.code && (!rp || rp === session.code) && !session.host) { renderHome(rp || session.code); connectGuest(session.code); return; }
   if (session && session.host && (!rp || rp === session.code)) {
-    let hs=null; try{ hs=JSON.parse(localStorage.getItem('stol-host-save')||'null'); }catch{}
+    let hs=null; try{ hs=JSON.parse(localStorage.getItem('stol-host-save:'+session.code)||'null'); }catch{}
     if (hs && hs.code===session.code && hs.hostId===session.id && Array.isArray(hs.players)) { history.replaceState(null,'','?room='+encodeURIComponent(session.code)); startHost(session.code, session.id, session.name); return; }
-    localStorage.removeItem('stol-session'); session=null; toast('Сохранённая комната не найдена — создай новую.');
+    sessionStorage.removeItem('stol-session'); session=null; toast('Сохранённая комната не найдена — создай новую.');
   }
-  if (rp && session && session.code !== rp) { session = null; localStorage.removeItem('stol-session'); localStorage.removeItem('stol-host-save'); }
+  if (rp && session && session.code !== rp) { const oldCode=session.code; session = null; sessionStorage.removeItem('stol-session'); try{ localStorage.removeItem('stol-host-save:'+oldCode); }catch{} }
+  try{ localStorage.removeItem('stol-session'); localStorage.removeItem('stol-host-save'); }catch{} // tidy legacy shared keys
   renderHome(rp);
 }
 boot();
