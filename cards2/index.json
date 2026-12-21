@@ -418,5 +418,145 @@
     "title": "Кролик и луна",
     "a": "rabbit",
     "b": "moon"
+  },
+  {
+    "id": "d61",
+    "img": "cards2/d61.svg",
+    "title": "Дом и ракета",
+    "a": "house",
+    "b": "rocket"
+  },
+  {
+    "id": "d62",
+    "img": "cards2/d62.svg",
+    "title": "Музыка и луна",
+    "a": "music",
+    "b": "moon"
+  },
+  {
+    "id": "d63",
+    "img": "cards2/d63.svg",
+    "title": "Колокольчик и кролик",
+    "a": "bell",
+    "b": "rabbit"
+  },
+  {
+    "id": "d64",
+    "img": "cards2/d64.svg",
+    "title": "Часы и цветок",
+    "a": "clock",
+    "b": "flower-2"
+  },
+  {
+    "id": "d65",
+    "img": "cards2/d65.svg",
+    "title": "Карта и ключ",
+    "a": "map",
+    "b": "key-round"
+  },
+  {
+    "id": "d66",
+    "img": "cards2/d66.svg",
+    "title": "Солнце и рыба",
+    "a": "sun",
+    "b": "fish"
+  },
+  {
+    "id": "d67",
+    "img": "cards2/d67.svg",
+    "title": "Корона и птица",
+    "a": "crown",
+    "b": "bird"
+  },
+  {
+    "id": "d68",
+    "img": "cards2/d68.svg",
+    "title": "Корабль и луна",
+    "a": "ship",
+    "b": "moon"
+  },
+  {
+    "id": "d69",
+    "img": "cards2/d69.svg",
+    "title": "Камера и призрак",
+    "a": "camera",
+    "b": "ghost"
+  },
+  {
+    "id": "d70",
+    "img": "cards2/d70.svg",
+    "title": "Перо и облако",
+    "a": "feather",
+    "b": "cloud"
+  },
+  {
+    "id": "d71",
+    "img": "cards2/d71.svg",
+    "title": "Сердце и ключ",
+    "a": "heart",
+    "b": "key-round"
+  },
+  {
+    "id": "d72",
+    "img": "cards2/d72.svg",
+    "title": "Очки и ключ",
+    "a": "glasses",
+    "b": "key-round"
+  },
+  {
+    "id": "d73",
+    "img": "cards2/d73.svg",
+    "title": "Следы и луна",
+    "a": "footprints",
+    "b": "moon"
+  },
+  {
+    "id": "d74",
+    "img": "cards2/d74.svg",
+    "title": "Подарок и рыба",
+    "a": "gift",
+    "b": "fish"
+  },
+  {
+    "id": "d75",
+    "img": "cards2/d75.svg",
+    "title": "Лист и ракета",
+    "a": "leaf",
+    "b": "rocket"
+  },
+  {
+    "id": "d76",
+    "img": "cards2/d76.svg",
+    "title": "Колокольчик и сердце",
+    "a": "bell",
+    "b": "heart"
+  },
+  {
+    "id": "d77",
+    "img": "cards2/d77.svg",
+    "title": "Яблоко и ключ",
+    "a": "apple",
+    "b": "key-round"
+  },
+  {
+    "id": "d78",
+    "img": "cards2/d78.svg",
+    "title": "Черепаха и облако",
+    "a": "turtle",
+    "b": "cloud"
+  },
+  {
+    "id": "d79",
+    "img": "cards2/d79.svg",
+    "title": "Корона и цветок",
+    "a": "crown",
+    "b": "flower-2"
+  },
+  {
+    "id": "d80",
+    "img": "cards2/d80.svg",
+    "title": "Глаз и призрак",
+    "a": "eye",
+    "b": "ghost"
   }
 ]

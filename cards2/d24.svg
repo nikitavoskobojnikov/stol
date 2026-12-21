@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450"><rect width="360" height="450" fill="#f7f4eb"/><rect x="7" y="7" width="346" height="436" rx="19" fill="none" stroke="#181818" stroke-opacity=".12" stroke-width="1.5"/><svg x="72" y="112" width="225" height="225" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450"><rect width="360" height="450" fill="#f7f4eb"/><defs><filter id="wobble" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="62" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/></filter></defs><rect x="7" y="7" width="346" height="436" rx="19" fill="none" stroke="#181818" stroke-opacity=".12" stroke-width="1.5"/><svg filter="url(#wobble)" x="72" y="112" width="225" height="225" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
 
   <path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3" />
   <path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3" />
   <path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12" />
   <path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7" />
-</svg><svg x="52" y="58" width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".92" transform="rotate(7 180 300)">
+</svg><svg filter="url(#wobble)" x="52" y="58" width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".92" transform="rotate(7 180 300)">
 
   <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
   <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" />

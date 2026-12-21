@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450"><rect width="360" height="450" fill="#f7f4eb"/><rect x="7" y="7" width="346" height="436" rx="19" fill="none" stroke="#181818" stroke-opacity=".12" stroke-width="1.5"/><svg x="65" y="96" width="235" height="235" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450"><rect width="360" height="450" fill="#f7f4eb"/><defs><filter id="wobble" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="39" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/></filter></defs><rect x="7" y="7" width="346" height="436" rx="19" fill="none" stroke="#181818" stroke-opacity=".12" stroke-width="1.5"/><svg filter="url(#wobble)" x="65" y="96" width="235" height="235" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
 
   <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z" />
   <path d="M5 21h14" />
-</svg><svg x="222" y="285" width="98" height="98" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".92" transform="rotate(-8 180 300)">
+</svg><svg filter="url(#wobble)" x="222" y="285" width="98" height="98" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".92" transform="rotate(-8 180 300)">
 
   <path d="M12 6v16" />
   <path d="m19 13 2-1a9 9 0 0 1-18 0l2 1" />

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 450"><defs><filter id="wobble" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/></filter></defs><rect width="360" height="450" fill="#f7f4eb"/><rect x="7" y="7" width="346" height="436" rx="19" fill="none" stroke="#181818" stroke-opacity=".12" stroke-width="1.5"/><svg filter="url(#wobble)" x="72" y="112" width="225" height="225" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+
+  <path d="m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4z" />
+  <path d="M4.82 7.9 8 10" />
+  <path d="M15.18 7.9 12 10" />
+  <path d="M16.93 10H20a2 2 0 0 1 0 4H2" />
+</svg><svg filter="url(#wobble)" x="52" y="58" width="92" height="92" viewBox="0 0 24 24" fill="none" stroke="#1b1b1b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".92" transform="rotate(9 180 300)">
+
+  <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" />
+</svg><path d="M48 402 Q132 390 180 401 T312 400" fill="none" stroke="#181818" stroke-width="1.4" stroke-linecap="round" opacity=".32"/><text x="180" y="432" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#1b1b1b" opacity=".55">78</text></svg>
