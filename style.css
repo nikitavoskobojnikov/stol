@@ -687,3 +687,10 @@ h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.015em}
 .memTile.open{outline:2px solid var(--gold);box-shadow:0 0 0 2px rgba(255,209,102,.25),0 12px 25px rgba(0,0,0,.25)}
 .memTile.paired{outline-color:#7be3af;opacity:.7}
 @media(max-width:620px){.quizOptions{grid-template-columns:1fr}.quizCard{padding:17px}.quizQuestion{font-size:29px}.miniScores{grid-template-columns:1fr 1fr}.anaForm{flex-direction:column}.memBoard{gap:5px}.letterTiles{gap:4px}}
+
+/* join room code field: always show all 4 letters even on narrow phones */
+.codeField{box-sizing:border-box;width:100%;min-width:0;text-align:center;font-family:var(--font-display)!important;font-size:clamp(20px,7vw,28px)!important;letter-spacing:clamp(2px,1.1vw,7px)!important;font-weight:800!important;line-height:1.25;padding:12px 8px 12px 14px!important;text-transform:uppercase}
+.codeField::placeholder{letter-spacing:.12em;text-align:center}
+/* guarantee the huge code in the lobby never spills out of its block */
+.lobbyCodeBlock .code,.lobbyCodeBlock{max-width:100%;min-width:0}
+.lobbyCodeBlock .code{font-size:clamp(42px,15vw,67px);letter-spacing:clamp(2px,.12em,8px);line-height:1.05;overflow-wrap:anywhere}

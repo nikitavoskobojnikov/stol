@@ -268,7 +268,7 @@ function renderHome(prefillCode){
         <div class="eyebrow">ЕСТЬ ПРИГЛАШЕНИЕ?</div>
         <h2>Войти в комнату</h2>
         <p class="cardDesc">Введи четыре буквы с экрана друга — и ты за столом.</p>
-        <div class="field"><label for="jcode">Код комнаты</label><input id="jcode" maxlength="4" placeholder="ABCD" value="${esc(prefillCode||'')}" style="text-transform:uppercase;letter-spacing:.24em;font-weight:900;font-size:22px"></div>
+        <div class="field"><label for="jcode">Код комнаты</label><input id="jcode" class="codeField" maxlength="4" placeholder="ABCD" value="${esc(prefillCode||'')}" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Код комнаты"></div>
         <div class="field"><label for="jname">Как тебя зовут</label><input id="jname" maxlength="20" placeholder="Имя" value="${esc(savedName)}"></div>
         <button class="btn big" type="submit">Войти за стол →</button>
       </form>
