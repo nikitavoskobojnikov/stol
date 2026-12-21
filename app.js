@@ -20,7 +20,7 @@ function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); c
 function newId(){ return (crypto.randomUUID && crypto.randomUUID()) || ('p' + Math.random().toString(36).slice(2) + Date.now()); }
 
 
-const MQTT_URLS = ['wss://broker.connectmq.com:8084/mqtt'];
+const MQTT_URLS = ['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker.connectmq.com:8084/mqtt'];
 function connectMultiMqtt(prefix){
   const clients=MQTT_URLS.map((url,i)=>window.mqtt.connect(url,{clientId:prefix+Math.random().toString(16).slice(2)+'_'+i,reconnectPeriod:3000,connectTimeout:12000,keepalive:30}));
   const proxy={
@@ -124,6 +124,7 @@ function startHost(code, hostId, name){
   if(!hostRoom.gameVotes) hostRoom.gameVotes={};
   if(mqttClient){ try{mqttClient.end(true)}catch{} }
   mqttClient=connectMultiMqtt('stolh_');
+  setTimeout(()=>{ if(!hostInit) toast(mqttClient&&mqttClient.connected ? 'Связь есть, ждём ответа сервера комнаты…' : 'Не удалось связаться с серверами комнат. Проверь интернет и обнови страницу.'); }, 5000);
   mqttClient.on('connect',()=>{ mqttClient.subscribe(topics.act,{qos:1}); if(!hostInit){ hostInit=true; toast(resumedHost ? 'Комната восстановлена — можно продолжать' : 'Комната создана — ссылку можно копировать'); } hostBroadcast(); });
   mqttClient.on('message',(t,payload)=>{ if(leaving||!hostRoom||!session) return; if(t!==topics.act) return; let msg=null; try{msg=JSON.parse(payload.toString())}catch{return} if(!msg||typeof msg!=='object') return;
     if(msg.type==='join'){ const id=String(msg.playerId||''); const nm=String(msg.name||'Игрок').trim().slice(0,20)||'Игрок'; if(!id) return; const ex=hostRoom.players.find(x=>x.id===id); if(ex){ ex.name=nm; } else if(hostRoom.phase==='lobby' && hostRoom.players.length<4){ hostRoom.players.push({id,name:nm,pos:0,score:0}); } else { hostPublishDeny(id, hostRoom.phase!=='lobby' ? 'Игра уже идёт — попроси новую комнату' : 'В комнате уже 4 игрока'); return; } hostBroadcast(); return; }
