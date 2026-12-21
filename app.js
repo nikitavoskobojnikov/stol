@@ -197,25 +197,56 @@ function rulesHtml(open){
 
 function renderHome(prefillCode){
   const savedName = localStorage.getItem('stol-name') || '';
-  app.innerHTML = `<section class="hero">
-    <div class="logo">🎲</div><h1>Стол</h1>
-    <p>Настолки на четверых. Голос — в Discord, поле — здесь. Создай комнату и скинь ссылку.</p>
-    <div class="legend"><span><b>🎨</b> рисуй</span><span><b>💡</b> одно слово</span><span><b>💬</b> словами</span><span><b>🧩</b> шарада</span><span><b>🔊</b> звуками</span></div>
-  </section>
-  <div class="home-grid">
-    <form id="createForm" class="card"><h2>Создать комнату</h2>
-      <div class="field"><label for="cname">Как тебя зовут</label><input id="cname" maxlength="20" placeholder="Имя" value="${esc(savedName)}" autocomplete="nickname"></div>
-      <button class="btn primary big" type="submit">Создать комнату →</button>
-      <p class="lobbyNote">Ты станешь хозяином комнаты. Ссылку дам скопировать.</p>
-    </form>
-    <form id="joinForm" class="card"><h2>Присоединиться</h2>
-      <div class="field"><label for="jcode">Код комнаты</label><input id="jcode" maxlength="4" placeholder="ABCD" value="${esc(prefillCode||'')}" style="text-transform:uppercase;letter-spacing:.18em;font-weight:800"></div>
-      <div class="field"><label for="jname">Как тебя зовут</label><input id="jname" maxlength="20" placeholder="Имя" value="${esc(savedName)}"></div>
-      <button class="btn big" type="submit">Войти в комнату</button>
-    </form>
-  </div>
-  <div class="home-rules">${rulesHtml(false)}</div>
-  <p class="home-small">Играем вчетвером (можно 2–4). Слова — из большого русского набора.</p>`;
+  app.innerHTML = `<div class="screen homeScreen">
+    <header class="siteTop">
+      <div class="brand"><span class="brandDie">🎲</span><span class="brandWord">СТОЛ</span></div>
+      <span class="topTag">настолки на расстоянии</span>
+    </header>
+    <section class="hero heroNew">
+      <div class="eyebrow">ДВЕ ИГРЫ · ОДИН СТОЛ · ГОЛОС В DISCORD</div>
+      <h1>Стол <i>для своих</i></h1>
+      <p class="heroLead">Соберите друзей в Discord, откройте эту вкладку и играйте. Без установок и регистрации.</p>
+      <div class="heroChips">
+        <span class="heroChip"><b>🎨</b> Цветная</span>
+        <span class="heroChip"><b>🕵️</b> Дэни: голоса в голове</span>
+        <span class="heroChip"><b>2–4</b> игрока</span>
+      </div>
+    </section>
+    <div class="home-grid">
+      <form id="createForm" class="card actionCard">
+        <div class="eyebrow">ХОЗЯИН СТОЛА</div>
+        <h2>Создать комнату</h2>
+        <p class="cardDesc">Новый код, ссылка-приглашение и выбор игры. Друзья подключатся за пару секунд.</p>
+        <div class="field"><label for="cname">Как тебя зовут</label><input id="cname" maxlength="20" placeholder="Имя" value="${esc(savedName)}" autocomplete="nickname"></div>
+        <button class="btn primary big" type="submit">Собрать друзей →</button>
+        <p class="lobbyNote">Ты будешь хозяином: выберешь игру и скажешь старт.</p>
+      </form>
+      <form id="joinForm" class="card actionCard joinCard">
+        <div class="eyebrow">ЕСТЬ ПРИГЛАШЕНИЕ?</div>
+        <h2>Войти в комнату</h2>
+        <p class="cardDesc">Введи четыре буквы с экрана друга — и ты за столом.</p>
+        <div class="field"><label for="jcode">Код комнаты</label><input id="jcode" maxlength="4" placeholder="ABCD" value="${esc(prefillCode||'')}" style="text-transform:uppercase;letter-spacing:.24em;font-weight:900;font-size:22px"></div>
+        <div class="field"><label for="jname">Как тебя зовут</label><input id="jname" maxlength="20" placeholder="Имя" value="${esc(savedName)}"></div>
+        <button class="btn big" type="submit">Войти за стол →</button>
+      </form>
+    </div>
+    <section class="homeGames">
+      <article class="homeGame gameColors">
+        <div class="hgTop"><span class="hgNum">01</span><span class="hgKicker">ВЕЧЕРИНКА</span></div>
+        <h3>Цветная</h3>
+        <p>Кубик ведёт фишку по спирали из 25 клеток. Цвет клетки решает, как объяснять слово — рисунком, одним словом, словами, шарадой или только звуками.</p>
+        <div class="hgTags"><span class="blue">рисунок</span><span class="yellow">одно слово</span><span class="green">словами</span><span class="red">шарада</span><span class="crimson">звуками</span></div>
+      </article>
+      <article class="homeGame gameDany">
+        <div class="hgTop"><span class="hgNum">02</span><span class="hgKicker">ДЕТЕКТИВ</span></div>
+        <h3>Дэни</h3>
+        <p>Один из вас — Дэни. Остальные — его альтернативные личности. Собирайте подсказки из картин-воспоминаний, вычислите Дэни и останьтесь в его голове.</p>
+        <div class="hgTags"><span class="danyTag">роли</span><span class="danyTag">настоящие картины</span><span class="danyTag">голосование</span></div>
+      </article>
+    </section>
+    <div class="home-rules">${rulesHtml(false)}</div>
+    <p class="home-small">Играем вчетвером (можно 2–4). Слова — из большого русского набора.</p>
+  </div>`;
 
   document.getElementById('createForm').addEventListener('submit', async e => {
     e.preventDefault(); const name = (document.getElementById('cname').value || '').trim().slice(0,20) || 'Игрок';
@@ -231,7 +262,6 @@ function renderHome(prefillCode){
     history.replaceState(null, '', '?room=' + encodeURIComponent(code)); connectGuest(code);
   });
 }
-
 function stateSig(s){
   return JSON.stringify([s.phase, s.turn, s.die, s.winnerId, s.lastResult, s.game, s.dany, s.players.map(p=>[p.id,p.name,p.pos,p.score,p.connected]), s.pending && [s.pending.byId, s.pending.color, s.pending.deadline, s.pending.word]]);
 }
@@ -247,77 +277,117 @@ function render(){ if (!state) return; if (state.phase === 'lobby') renderLobby(
 function lobbyGameHtml(){
   const isHost = state.hostId === session.id;
   const g = state.game || 'colors';
-  const GAMES = { colors: {icon:'🎨', title:'Цветная', desc:'Кубик, спиральное поле из 25 клеток, 5 цветов и слова.'}, dany: {icon:'🕵️', title:'Дэни', desc:'Детектив: один Дэни среди личностей, карты воспоминаний и голосование.'} };
-  const cards = Object.entries(GAMES).map(([id,x])=>`<button type="button" class="gameChoice ${g===id ? 'active' : ''}" data-act="setGame" data-game="${id}" ${isHost ? '' : 'disabled'}><span class="gcIcon">${x.icon}</span><b>${x.title}</b><small>${x.desc}</small></button>`).join('');
-  return '<div class="gameChoices">' + cards + '</div>' + (isHost ? '<p class="lobbyNote">Хозяин комнаты выбирает игру — нажми на карточку.</p>' : '<p class="lobbyNote">Хозяин выбрал: ' + esc(g === 'dany' ? 'Дэни' : 'Цветная') + '</p>');
+  const GAMES = {
+    colors: {icon:'🎨', kicker:'ВЕЧЕРИНКА', title:'Цветная', desc:'Кубик ведёт фишку по спирали. Цвет клетки подсказывает, как объяснять слово.', tags:'<span class="gcTag blue">рисунок</span><span class="gcTag yellow">одно слово</span><span class="gcTag green">слова</span><span class="gcTag red">шарада</span><span class="gcTag crimson">звуки</span>'},
+    dany: {icon:'🕵️', kicker:'ДЕТЕКТИВ', title:'Дэни', desc:'Один из вас — Дэни. Остальные собирают подсказку из картин-воспоминаний и ищут предателя.', tags:'<span class="gcTag danyTag">роли</span><span class="gcTag danyTag">картины</span><span class="gcTag danyTag">голосование</span>'}
+  };
+  const cards = Object.entries(GAMES).map(([id,x])=>`<button type="button" class="gameChoice ${g===id ? 'active' : ''}" data-act="setGame" data-game="${id}" ${isHost ? '' : 'disabled'}>
+      <span class="gcCheck">✓</span><span class="gcIcon">${x.icon}</span><span class="gcKicker">${x.kicker}</span><b>${x.title}</b><small>${x.desc}</small><span class="gcTags">${x.tags}</span>
+    </button>`).join('');
+  return `<section class="matchBox"><div class="matchHead"><div><div class="eyebrow">СЛЕДУЮЩАЯ ПАРТИЯ</div><h2>Выберите игру</h2></div><span class="matchBadge">${isHost ? 'выбираешь ты' : 'выбирает хозяин'}</span></div><div class="gameChoices">${cards}</div></section>`;
 }
 function renderLobby(){
   const isHost = state.hostId === session.id;
   const link = location.origin + location.pathname + '?room=' + encodeURIComponent(state.code);
-  app.innerHTML = `<section class="card lobbyPanel">
-    <div class="roombar"><div><div class="muted small">Комната</div><div class="code">${esc(state.code)}</div></div>
-      <button class="btn" data-act="copy">📋 Скопировать ссылку</button> <button class="btn ghost" data-act="leave">Выйти</button></div>
-    <div class="shareBox"><code>${esc(link)}</code><span class="muted small">Кидай в голосовой чат Discord — друзья откроют ссылку и введут имя.</span></div>
-    <h2>Игроки <span class="count">${state.players.length}/4</span></h2>
-    <div class="playerList">${state.players.map((p,i)=>{
-      const host = p.id === state.hostId;
-      return `<div class="plobby"><span class="avatar" style="--pc:${PLAYER_COLORS[i%4]}">${esc((p.name||'?').slice(0,1).toUpperCase())}</span><span class="name">${esc(p.name)}</span>${host?'<span class="tag">хозяин</span>':''}${!p.connected?'<span class="offline">нет связи</span>':''}${isHost&&!host?`<button class="kick" data-act="kick" data-id="${esc(p.id)}" title="Убрать из лобби">×</button>`:''}</div>`;
-    }).join('')}</div>
+  const seats = Array.from({length:4},(_,i)=>{
+    const p=state.players[i];
+    if(!p) return `<div class="seat empty"><span class="seatEmptyIcon">＋</span><span>Свободное место</span></div>`;
+    const host=p.id===state.hostId;
+    return `<div class="seat ${p.connected?'':'seatOff'}"><span class="avatar" style="--pc:${PLAYER_COLORS[i%4]}">${esc((p.name||'?').slice(0,1).toUpperCase())}</span><div class="seatInfo"><b>${esc(p.name)}</b><span>${host?'ХОЗЯИН':(p.id===session.id?'ЭТО ТЫ':'ИГРОК')}${p.connected?'':' · НЕТ СВЯЗИ'}</span></div>${isHost&&!host?`<button class="kick" data-act="kick" data-id="${esc(p.id)}" title="Убрать из лобби">×</button>`:''}</div>`;
+  }).join('');
+  app.innerHTML = `<div class="screen lobbyScreen">
+    <header class="siteTop lobbyTop">
+      <div class="brand"><span class="brandDie">🎲</span><span class="brandWord">СТОЛ</span><span class="brandSub">комната</span></div>
+      <button class="btn ghost small" data-act="leave">← Выйти</button>
+    </header>
+    <section class="lobbyHero">
+      <div class="lobbyCodeBlock">
+        <div class="eyebrow">КОД КОМНАТЫ</div>
+        <div class="code">${esc(state.code)}</div>
+        <p class="codeHint">Скажи его голосом или скинь друзьям ссылку ниже.</p>
+      </div>
+      <div class="seatsBlock">
+        <div class="sectionTitleRow"><h2>За столом <span class="count">${state.players.length}/4</span></h2><span class="muted small">${state.players.length<2?'Ждём хотя бы одного друга':'Все на месте — можно выбирать игру'}</span></div>
+        <div class="seatGrid">${seats}</div>
+      </div>
+    </section>
+    <div class="shareBar"><div class="shareText"><div class="eyebrow">ССЫЛКА-ПРИГЛАШЕНИЕ</div><code>${esc(link)}</code></div><button class="btn" data-act="copy">📋 Скопировать</button></div>
     ${lobbyGameHtml()}
-    ${isHost ? `<button class="btn primary big" data-act="start" ${state.players.length<2?'disabled':''}>${state.game==='dany'?'Начать «Дэни»':'Начать «Цветную»'}</button><p class="lobbyNote">${state.players.length<2?'Нужно хотя бы 2 игрока — ждём друзей.':'Поехали! Первый ход — случайный.'}</p>` : '<p class="lobbyNote">Ждём, пока хозяин комнаты начнёт игру.</p>'}
-  </section>${rulesHtml(false)}`;
+    ${isHost ? `<button class="btn primary big startBtn" data-act="start" ${state.players.length<2?'disabled':''}>${state.game==='dany'?'Начать «Дэни»':'Начать «Цветную»'} →</button><p class="lobbyNote">${state.players.length<2?'Нужно хотя бы 2 игрока — ждём друзей.':'Всё готово. Первый ход — случайный.'}</p>` : '<p class="lobbyNote waitingHost">Ждём, пока хозяин комнаты начнёт игру…</p>'}
+    <div class="home-rules">${rulesHtml(false)}</div>
+  </div>`;
 }
-
 function spiralPositions(){
   const n=5; const a=Array.from({length:n},()=>Array(n).fill(0)); let top=0,bottom=n-1,left=0,right=n-1,val=1;
   while(top<=bottom&&left<=right){ for(let c=left;c<=right;c++) a[top][c]=val++; top++; for(let r=top;r<=bottom;r++) a[r][right]=val++; right--; if(top<=bottom){ for(let c=right;c>=left;c--) a[bottom][c]=val++; bottom--; } if(left<=right){ for(let r=bottom;r>=top;r--) a[r][left]=val++; left++; } }
   const pos=[]; for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(a[r][c]) pos[a[r][c]-1]=[r,c]; return pos;
 }
 function boardCellsHtml(){
-  const pos=spiralPositions();
+  const pos=spiralPositions(); const cur = state.phase === 'ended' ? null : state.players[state.turn];
   return state.board.map((col, i) => {
     const n = i + 1; const here = state.players.filter(p => p.pos === n);
     const pawns = here.map(p => `<span class="pawn" style="--pc:${PLAYER_COLORS[state.players.indexOf(p)%4]}" title="${esc(p.name)}">${esc((p.name||'?').slice(0,1).toUpperCase())}</span>`).join('');
     const tag = i===0 ? '<span class="cellTag">СТАРТ</span>' : (i===state.board.length-1 ? '<span class="cellTag">ФИНИШ</span>' : '');
-    const [rr,cc]=pos[i];
-    return `<div class="cell ${col}" style="grid-row:${rr+1};grid-column:${cc+1}"><span class="cellNum">${n}</span>${tag}<div class="cellPawns">${pawns}</div></div>`;
+    const [rr,cc]=pos[i]; const isCur = cur && here.some(p=>p.id===cur.id);
+    return `<div class="cell ${col}${here.length?' hasPawn':''}${isCur?' currentCell':''}" style="grid-row:${rr+1};grid-column:${cc+1}"><span class="cellNum">${n}</span>${tag}<div class="cellPawns">${pawns}</div></div>`;
   }).join('');
 }
 
 function playersHtml(){
-  const curId = state.phase === 'ended' ? null : (state.players[state.turn] && state.players[state.turn].id);
-  return state.players.map((p,i)=>`<div class="pcard${p.id===curId?' current':''}"><div class="pavatar"><span class="avatar" style="--pc:${PLAYER_COLORS[i%4]}">${esc((p.name||'?').slice(0,1).toUpperCase())}</span><span class="pname">${esc(p.name)}${p.id===session.id?' · ты':''}</span></div><span class="pmeta">${p.score} очк. · клетка ${p.pos}${p.connected?'':' · нет связи'}</span></div>`).join('');
+  const cur = state.phase === 'ended' ? null : state.players[state.turn];
+  return state.players.map((p,i)=>{
+    const isCur = cur && p.id === cur.id;
+    const isMe = p.id === session.id;
+    const pct = Math.max(0, Math.min(100, Math.round((p.pos / (state.finish || 25)) * 100)));
+    return `<div class="pcard${isCur ? ' current' : ''}${isMe ? ' me' : ''}${p.connected === false ? ' disconnected' : ''}">
+      <div class="pavatar"><span class="avatar" style="--pc:${PLAYER_COLORS[i%4]}">${esc((p.name||'?').slice(0,1).toUpperCase())}</span><span class="pname">${esc(p.name)}</span>${isMe ? '<em class="meBadge">ты</em>' : ''}</div>
+      <div class="pstats"><strong>${p.score}</strong><span>очк.</span><i>·</i><span>${p.pos} / ${state.finish || 25}</span>${isCur ? '<span class="turnBadge">ходит</span>' : ''}${p.connected === false ? '<span class="offline">нет связи</span>' : ''}</div>
+      <div class="pbar"><i style="width:${pct}%"></i></div>
+    </div>`;
+  }).join('');
 }
 function lastResultHtml(){
   if (!state.lastResult) return '';
   const r = state.lastResult;
-  return `<div class="lastResult ${r.ok ? 'ok' : 'miss'}">${r.ok ? '✅ Угадали!' : '❌ Не угадали.'} Слово: <b>${esc(r.word)}</b> · объяснял(а) ${esc(r.byName)}</div>`;
+  return `<div class="lastResult ${r.ok ? 'ok' : 'miss'}"><span class="lrIcon">${r.ok ? '✓' : '✕'}</span><div class="lrBody"><b>${r.ok ? 'Угадали!' : 'Не угадали'}</b><span>Слово «${esc(r.word)}» · объяснял(а) ${esc(r.byName)}</span></div></div>`;
 }
-
+function dieFaceHtml(n){
+  const dots = ({1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]})[n] || [];
+  return `<span class="dieFace">${Array.from({length:9},(_,i)=>`<i${dots.includes(i)?' class="on"':''}></i>`).join('')}</span>`;
+}
+function confettiHtml(n){
+  n = n || 28; const cols = ['#ffd45f','#ff8d52','#69d5ff','#bd97ff','#70d99c','#ff7b9e']; let h='';
+  for (let i=0;i<n;i++) h += `<i style="--x:${Math.round(Math.random()*100)}%;--d:${(Math.random()*1.4).toFixed(2)}s;--rot:${Math.round(Math.random()*360)}deg;--c:${cols[i%cols.length]}"></i>`;
+  return `<div class="confetti" aria-hidden="true">${h}</div>`;
+}
 function turnHtml(){
   const cur = state.players[state.turn] || state.players[0];
   if (state.phase === 'ended') {
     const w = state.players.find(p => p.id === state.winnerId);
     const isHost = state.hostId === session.id;
-    const rows = [...state.players].sort((a,b)=>b.score-a.score || b.pos-a.pos).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.score}</td><td>${p.pos}</td></tr>`).join('');
-    return `<div class="winnerBox"><div class="trophy">🏆</div><h2>${esc(w ? w.name : 'Победа')}!</h2><table class="scoreTable"><thead><tr><th>Игрок</th><th>Очки</th><th>Клетка</th></tr></thead><tbody>${rows}</tbody></table>${lastResultHtml()}<div class="endBtns">${isHost ? '<button class="btn primary" data-act="again">↻ Играть ещё</button><button class="btn" data-act="lobby">В лобби</button>' : '<span class="muted small">Хозяин комнаты может начать ещё раз.</span>'}</div></div>`;
+    const rows = [...state.players].sort((a,b)=>b.score-a.score || b.pos-a.pos).map((p,i)=>`<tr><td><span class="rankNo">${i+1}</span>${esc(p.name)}</td><td><b>${p.score}</b></td><td>${p.pos}</td></tr>`).join('');
+    return `<div class="winnerBox">${confettiHtml(34)}<div class="trophy">🏆</div><div class="eyebrow">ФИНИШ</div><h2>${esc(w ? w.name : 'Победа')} <em>побеждает!</em></h2><table class="scoreTable"><thead><tr><th>Игрок</th><th>Очки</th><th>Клетка</th></tr></thead><tbody>${rows}</tbody></table>${lastResultHtml()}<div class="endBtns">${isHost ? '<button class="btn primary" data-act="again">↻ Играть ещё</button><button class="btn" data-act="lobby">В лобби</button>' : '<span class="muted small">Хозяин комнаты может начать ещё раз.</span>'}</div></div>`;
   }
   if (state.phase === 'roll') {
-    if (cur.id === session.id) return `<h2>Твой ход!</h2><p class="hint">Брось кубик: фишка пойдёт вперёд, клетка укажет цвет и способ объяснения.</p>${lastResultHtml()}<button class="btn primary big dice" data-act="roll">🎲 Бросить кубик</button>`;
-    return `<h2>Сейчас не твой ход</h2><p class="hint">Кубик бросает <b>${esc(cur.name)}</b>. Кнопка «Бросить кубик» — только на его экране.</p>${lastResultHtml()}${state.hostId===session.id ? '<button class="btn ghost small" data-act="skip">Пропустить ход</button>' : ''}`;
+    if (cur.id === session.id) return `<div class="turnHero"><div class="eyebrow">ТВОЙ ХОД</div><h2>Бросай кубик!</h2><p class="hint">Фишка пойдёт вперёд. Клетка подскажет цвет и способ объяснения.</p><div class="diceShow">${dieFaceHtml(5)}</div><button class="btn primary big dice" data-act="roll">🎲 Бросить кубик</button>${lastResultHtml()}</div>`;
+    return `<div class="turnHero waitHero"><div class="eyebrow">СЕЙЧАС ХОДИТ</div><div class="bigAva" style="--pc:${PLAYER_COLORS[state.players.indexOf(cur)%4]}">${esc((cur.name||'?').slice(0,1).toUpperCase())}</div><h2>${esc(cur.name)}</h2><p class="hint">Кубик бросает ${esc(cur.name)} — кнопка только на его экране.</p><div class="thinkingDots"><i></i><i></i><i></i></div>${lastResultHtml()}${state.hostId===session.id ? '<button class="btn ghost small" data-act="skip">Пропустить ход</button>' : ''}</div>`;
   }
   if (state.phase === 'explain' && state.pending) {
     const p = state.pending; const info = COLOR_INFO[p.color] || COLOR_INFO.blue; const mine = p.byId === session.id; const who = state.players.find(x=>x.id===p.byId);
     const parts = String(p.word || '').split('-').filter(Boolean);
-    const partsHtml = (mine && p.color === 'red' && parts.length > 1) ? `<div class="muted small" style="margin-top:6px">Части: ${parts.map(esc).join(' + ')} → <b>${esc(p.word.replace(/-/g,''))}</b></div>` : '';
-    const wordBlock = mine ? `<div class="wordCard ${p.color}"><div class="wordLabel">Твоё слово</div><div class="word">${esc(p.word || '…')}</div>${partsHtml}<p>${esc(info.hint)}</p></div>` : `<p class="waiting">${esc(who ? who.name : 'Игрок')} объясняет. Слушайте и угадывайте!</p>`;
+    const partsHtml = (mine && p.color === 'red' && parts.length > 1) ? `<div class="partsHint">Части: ${parts.map(esc).join(' + ')} → <b>${esc(p.word.replace(/-/g,''))}</b></div>` : '';
+    const wordBlock = mine ? `<div class="wordCard ${p.color}"><div class="wordLabel">ТВОЁ СЛОВО</div><div class="word">${esc(p.word || '…')}</div>${partsHtml}</div>` : `<div class="waitingBox"><div class="waitingIcon">${info.emoji}</div><div><b>${esc(who ? who.name : 'Игрок')} объясняет</b><span>Слушайте, спорьте, угадывайте.</span></div></div>`;
     const canvasBlock = p.color === 'blue' ? `<div class="drawWrap"><canvas id="drawCanvas" class="drawCanvas" width="1000" height="600"></canvas>${mine ? '<div class="drawTools"><button class="btn small" data-act="drawClear">Очистить</button><button class="btn small" data-act="drawUndo">Отменить штрих</button></div>' : ''}</div>` : '';
     const answerBlock = mine ? `<div class="answerBtns"><button class="btn good" data-act="ok">✅ Угадали</button><button class="btn bad" data-act="fail">❌ Не угадали</button></div>` : '';
-    return `<div class="explainHead"><span class="colorPill ${p.color}">${info.emoji} ${esc(info.name)} · ${esc(info.action)}</span><span class="diceChip">🎲 ${state.die}</span><span class="timer">⏱ <span id="timerNum">90</span> с</span></div><div class="timerBarWrap"><div id="timerBar" class="timerBar" style="width:100%"></div></div>${wordBlock}${canvasBlock}${answerBlock}`;
+    return `<div class="explainHero explain-${p.color}">
+      <div class="explainTop"><div class="colorBadge ${p.color}">${info.emoji}</div><div class="colorTitle"><div class="eyebrow">ЦВЕТ КЛЕТКИ</div><h2>${esc(info.name)}</h2><div class="colorAction">${esc(info.action)}</div></div><div class="timerRing" id="timerRing" style="--left:100"><span id="timerNum">90</span><small>сек</small></div></div>
+      <div class="timerBarWrap"><div id="timerBar" class="timerBar" style="width:100%"></div></div>
+      ${wordBlock}${canvasBlock}${answerBlock}
+      <p class="microRule">${esc(info.hint)}</p>
+    </div>`;
   }
   return '';
 }
-
 let danySel = [], danySelRound = -1;
 function memCardHtml(id, opts){
   const c = memCard(id); const sel = opts && opts.selected ? ' sel' : '';
@@ -326,7 +396,7 @@ function memCardHtml(id, opts){
   return `<div class="memCard${sel}">${inner}</div>`;
 }
 function danyIdeaHtml(d, seeSecret){
-  return `<div class="ideaCard"><div class="ideaLabel">Карта идей · 5 слов</div><div class="ideaWords">${d.ideaWords.map((w,i)=>`<span class="ideaWord${seeSecret && i===d.secretIdx ? ' secret' : ''}">${i+1}. ${esc(w)}</span>`).join('')}</div>${seeSecret ? `<p class="danySecret">Твоё тайное слово: <b>${esc(d.ideaWords[d.secretIdx]||'')}</b></p>` : '<p class="muted small">Тайное слово видит только активный игрок.</p>'}</div>`;
+  return `<div class="ideaCard"><div class="ideaLabel">Карта идей <span>5 слов</span></div><div class="ideaWords">${d.ideaWords.map((w,i)=>`<span class="ideaWord${seeSecret && i===d.secretIdx ? ' secret' : ''}">${i+1}. ${esc(w)}</span>`).join('')}</div>${seeSecret ? `<div class="danySecret"><span>ТВОЁ ТАЙНОЕ СЛОВО</span><b>${esc(d.ideaWords[d.secretIdx]||'')}</b></div>` : '<p class="muted small">Тайный номер видит только активный игрок.</p>'}</div>`;
 }
 function danyRulesHtml(open){
   return `<details class="card rules"${open ? ' open' : ''}><summary>Как играть в «Дэни»</summary><div class="rulesBody">
@@ -335,6 +405,15 @@ function danyRulesHtml(open){
     <div class="ruleRow"><span class="ruleChip green">РАЗГАДКА</span><span>Все спорят в Discord. Решающий игрок (следующий по кругу) называет слово. Верно → +1 к победе; ошибка → +1 к провалу.</span></div>
     <div class="ruleRow"><span class="ruleChip yellow">КОНЕЦ</span><span>6 верных ответов — личности победили. 3 ошибки — решающий раунд: все голосуют, кто Дэни. Угадали Дэни — победил Дэни, иначе — личности.</span></div>
   </div></details>`;
+}
+function danyStepsHtml(phase){
+  const idx = phase==='dany_build'?0 : phase==='dany_guess'?1 : phase==='dany_reveal'?2 : 3;
+  const labels=['Подсказка','Разговор','Вердикт','Голос'];
+  return `<div class="danySteps">${labels.map((l,i)=>`<div class="danyStep${i===idx?' on':''}${i<idx?' past':''}"><span>${i+1}</span><b>${l}</b></div>`).join('')}</div>`;
+}
+function danyPipsHtml(total, done){
+  let out=''; for(let i=0;i<total;i++) out += `<i class="dPip${i<done?' on':''}"></i>`;
+  return `<span class="danyPips">${out}</span>`;
 }
 function renderDany(){
   const d = state.dany; if (!d) return;
@@ -347,50 +426,57 @@ function renderDany(){
     const isActive = session.id === d.activeId;
     if (isActive) {
       const hand = (d.hand||[]).map(id=>memCardHtml(id,{button:true,selected:danySel.includes(id)})).join('');
-      stage = `<h2>Ты — активная личность</h2><p class="hint">Возьми карту идеи и тайно — номер слова. Собери подсказку из карт воспоминаний: выбери их и покажи всем. Говорить и подсказывать словами нельзя.</p>${danyIdeaHtml(d,true)}<h3>Карты воспоминаний · выбрано ${danySel.length}</h3><div class="memGrid">${hand}</div><button class="btn primary big" data-act="danyShow" ${danySel.length ? '' : 'disabled'}>Показать карты всем →</button>`;
+      stage = `<div class="stageHead"><div class="eyebrow">ШАГ 1 · ПОДСКАЗКА</div><h2>Ты — активная личность</h2><p class="hint">Собери подсказку из карт воспоминаний. Выбери карты, которые намекают на тайное слово. Говорить и подсказывать словами нельзя.</p></div>${danyIdeaHtml(d,true)}<div class="handHead"><h3>Карты воспоминаний</h3><span class="handCount">${danySel.length} выбрано</span></div><div class="memGrid">${hand}</div><button class="btn primary big" data-act="danyShow" ${danySel.length ? '' : 'disabled'}>Показать карты всем →</button><p class="microRule">Можно выбрать от 1 до 7 карт. Нажми на карту ещё раз, чтобы снять выбор.</p>`;
     } else {
-      stage = `<h2>Ходит ${esc(active.name)}</h2><p class="hint">Он(а) готовит подсказку из карт воспоминаний. Подождите…</p>${danyIdeaHtml(d,false)}<p class="muted small">Активный игрок молчит, остальные обсуждают в Discord. Ответ назовёт решающий: ${esc(judge.name)}.</p>`;
+      stage = `<div class="stageHead"><div class="eyebrow">ШАГ 1 · ПОДСКАЗКА</div><h2>Ходит ${esc(active.name)}</h2><p class="hint">${esc(active.name)} выбирает карты воспоминаний. Подождите немного…</p></div>${danyIdeaHtml(d,false)}<div class="waitingBox"><div class="waitingIcon">🖼️</div><div><b>Готовим подсказку</b><span>Карты появятся на столе, как только активный игрок закончит.</span></div></div><p class="microRule">Активный игрок молчит. Решающий — ${esc(judge.name)} — позже назовёт слово.</p>`;
     }
   } else if (state.phase === 'dany_guess') {
     const chosen = (d.chosen||[]).map(id=>memCardHtml(id)).join('');
     const mineJudge = session.id===d.judgeId;
-    const words = d.ideaWords.map((w,i)=>mineJudge ? `<button class="ideaVote" data-act="danyGuess" data-idx="${i}">${i+1}. ${esc(w)}</button>` : `<span class="ideaWord">${i+1}. ${esc(w)}</span>`).join('');
-    stage = `<h2>Обсуждайте!</h2><p class="hint">${esc(active.name)} показывает карты воспоминаний. ${mineJudge ? 'Ты — решающий: выбери слово, которое считаешь верным.' : 'Ответ называет решающий — ' + esc(judge.name) + '.'}</p><div class="danyTable">${chosen}</div><div class="ideaVoteGrid">${words}</div><p class="muted small">Активный игрок не говорит. Остальные спорят в Discord.</p>`;
+    const words = d.ideaWords.map((w,i)=>mineJudge ? `<button class="ideaVote" data-act="danyGuess" data-idx="${i}"><span class="voteNo">${i+1}</span>${esc(w)}</button>` : `<span class="ideaWord">${i+1}. ${esc(w)}</span>`).join('');
+    stage = `<div class="stageHead"><div class="eyebrow">ШАГ 2 · РАЗГОВОР</div><h2>Слово за столом</h2><p class="hint">${esc(active.name)} показывает карты воспоминаний. Обсуждайте в Discord. ${mineJudge ? 'Ты — решающий: нажми слово, которое считаешь верным.' : 'Ответ называет решающий — ' + esc(judge.name) + '.'}</p></div><div class="danyTable">${chosen}</div><div class="wordPickTitle"><span>${mineJudge ? 'ТВОЙ ФИНАЛЬНЫЙ ОТВЕТ' : 'ПЯТЬ СЛОВ ИДЕИ'}</span><span class="muted small">${mineJudge ? 'решение окончательное' : 'решающий: ' + esc(judge.name)}</span></div><div class="ideaVoteGrid">${words}</div><p class="microRule">Активный игрок не говорит и не подсказывает словами.</p>`;
   } else if (state.phase === 'dany_reveal') {
     const ok = d.guessIdx===d.secretIdx;
-    stage = `<h2>${ok ? '✅ Верно!' : '❌ Неверно.'}</h2><p class="hint">Решающий назвал: <b>${esc(d.ideaWords[d.guessIdx]||'—')}</b>. Загаданное слово: <b>${esc(d.ideaWords[d.secretIdx]||'—')}</b>.</p><div class="danyTable">${(d.chosen||[]).map(id=>memCardHtml(id)).join('')}</div>${isHost ? `<button class="btn primary big" data-act="danyNext">Следующий раунд →</button>` : '<p class="muted small">Ждём, пока хозяин комнаты начнёт следующий раунд.</p>'}`;
+    stage = `<div class="outcome ${ok ? 'ok' : 'miss'}"><span class="outcomeIcon">${ok ? '✓' : '✕'}</span><div><div class="eyebrow">${ok ? 'ВЕРНО' : 'НЕВЕРНО'}</div><h2>${ok ? 'Личности выиграли раунд' : 'Раунд упущен'}</h2></div></div><p class="hint">Решающий назвал: <b>${esc(d.ideaWords[d.guessIdx]||'—')}</b>. Загаданное слово: <b>${esc(d.ideaWords[d.secretIdx]||'—')}</b>.</p><div class="danyTable">${(d.chosen||[]).map(id=>memCardHtml(id)).join('')}</div>${isHost ? `<button class="btn primary big" data-act="danyNext">Следующий раунд →</button>` : '<p class="muted small">Ждём, пока хозяин комнаты начнёт следующий раунд.</p>'}`;
   } else if (state.phase === 'dany_final') {
     const votes = Object.keys(d.votes||{}).length;
     const btns = state.players.filter(p=>p.id!==session.id).map(p=>`<button class="ideaVote ${d.myVote===p.id ? 'selected' : ''}" data-act="danyVote" data-target="${esc(p.id)}">${esc(p.name)}</button>`).join('');
-    stage = `<h2>Решающий раунд: кто Дэни?</h2><p class="hint">Обсудите в Discord и проголосуйте. У тебя голос: ${d.myVote ? 'за ' + esc((state.players.find(p=>p.id===d.myVote)||{}).name||'') : 'ещё нет'}.</p><p class="muted small">Голосов: ${votes}/${state.players.length}</p><div class="ideaVoteGrid">${btns}</div>`;
+    stage = `<div class="stageHead"><div class="eyebrow">ФИНАЛЬНЫЙ РАУНД</div><h2>Кто из вас Дэни?</h2><p class="hint">Обсудите в Discord и проголосуйте. Игрок, на которого укажет большинство, раскрывает роль. Угадаете Дэни — победит Дэни, иначе — личности.</p></div><div class="voteProgress"><span>Голосов: ${votes} / ${state.players.length}</span><span class="voteBar"><i style="width:${Math.round(votes/state.players.length*100)}%"></i></span></div><div class="voteGrid">${btns}</div><p class="microRule">${d.myVote ? 'Твой голос: ' + esc((state.players.find(p=>p.id===d.myVote)||{}).name||'') : 'Выбери одного игрока — голос можно поменять до конца голосования.'}</p>`;
   } else if (state.phase === 'dany_end') {
     const fr = d.finalResult || {};
     const dn = state.players.find(p=>p.id===d.danyId);
     let head = '', sub = '';
-    if (fr.type === 'success') { head = '🎉 Альтернативные личности победили!'; sub = '6 верных ответов — они остаются в голове Дэни.'; }
-    else if (fr.danyWon) { head = '😈 Дэни победил!'; sub = 'Личности указали не на того. Дэни остался один.'; }
-    else { head = '🎉 Альтернативные личности победили!'; sub = 'Они вычислили Дэни и остаются в голове.'; }
-    stage = `<div class="winnerBox"><div class="trophy">${fr.type === 'success' ? '🏆' : (fr.danyWon ? '😈' : '🏆')}</div><h2>${head}</h2><p class="hint">${sub}</p>${dn ? `<p>Дэни был(а): <b>${esc(dn.name)}</b></p>` : ''}<p class="muted small">Верно: ${d.success}/6 · Ошибок: ${d.fail}/3</p><div class="endBtns">${isHost ? '<button class="btn primary" data-act="again">↻ Ещё партию Дэни</button><button class="btn" data-act="lobby">В лобби</button>' : '<span class="muted small">Хозяин комнаты может начать ещё раз.</span>'}</div></div>`;
+    if (fr.type === 'success') { head = 'Альтернативные личности победили!'; sub = '6 верных ответов — они остаются в голове Дэни.'; }
+    else if (fr.danyWon) { head = 'Дэни победил!'; sub = 'Личности указали не на того. Дэни остался один.'; }
+    else { head = 'Альтернативные личности победили!'; sub = 'Они вычислили Дэни и остаются в голове.'; }
+    stage = `<div class="winnerBox">${confettiHtml(38)}<div class="trophy">${fr.type === 'success' ? '🏆' : (fr.danyWon ? '😈' : '🏆')}</div><div class="eyebrow">ФИНАЛ</div><h2>${head}</h2><p class="hint">${sub}</p>${dn ? `<p class="danyRevealName">Дэни был(а): <b>${esc(dn.name)}</b></p>` : ''}<p class="muted small">Верно: ${d.success}/6 · Ошибок: ${d.fail}/3</p><div class="endBtns">${isHost ? '<button class="btn primary" data-act="again">↻ Ещё партию Дэни</button><button class="btn" data-act="lobby">В лобби</button>' : '<span class="muted small">Хозяин комнаты может начать ещё раз.</span>'}</div></div>`;
   }
-  const role = d.youAreDany ? '😈 Ты — ДЭНИ. Мешай им, но не выдавай себя.' : '🙂 Ты — альтернативная личность. Угадай слово.';
-  app.innerHTML = `<div class="gameTop"><div>Комната <span class="codeSmall">${esc(state.code)}</span> · ДЭНИ</div><button class="btn ghost small" data-act="copy">📋 ссылка</button> <button class="btn ghost small" data-act="leave">Выйти</button></div>
-    <div class="danyHead"><div class="danyStat"><b>${d.success}</b><span>верно из 6</span></div><div class="danyStat"><b>${d.fail}</b><span>ошибок из 3</span></div><div class="danyStat"><b>${d.round}</b><span>раунд</span></div></div>
+  const role = d.youAreDany ? `<span class="roleSeal">😈</span><div><span class="eyebrow">ТВОЯ РОЛЬ</span><b>ДЭНИ</b><small>Мешай личностям, не выдавай себя и останься в голове до конца.</small></div>` : `<span class="roleSeal">🙂</span><div><span class="eyebrow">ТВОЯ РОЛЬ</span><b>АЛЬТЕРНАТИВНАЯ ЛИЧНОСТЬ</b><small>Угадай слово вместе с другими. Но среди вас есть Дэни.</small></div>`;
+  app.innerHTML = `<div class="screen danyScreen">
+    <header class="gameTop"><div class="gameTopBrand"><span class="gameTopDie">🕵️</span><div><div class="eyebrow">КОМНАТА ${esc(state.code)} · ДЭНИ</div><div class="gameTopName">Голоса в голове</div></div></div><div class="roomActions"><button class="btn ghost small" data-act="copy">📋 Ссылка</button><button class="btn ghost small" data-act="leave">Выйти</button></div></header>
+    ${danyStepsHtml(state.phase)}
+    <div class="danyHead"><div class="danyStat"><b>${d.success}<small>/6</small></b><span>верно</span>${danyPipsHtml(6,d.success)}</div><div class="danyStat"><b>${d.fail}<small>/3</small></b><span>ошибок</span>${danyPipsHtml(3,d.fail)}</div><div class="danyStat"><b>${d.round}</b><span>раунд</span></div></div>
     <div class="danyRole ${d.youAreDany ? 'danyRole--dany' : ''}">${role}</div>
-    <p class="danyTurn">Активный: <b>${esc(active.name)}</b> · Решающий: <b>${esc(judge.name)}</b></p>
-    <section class="card turnPanel">${stage}</section>
-    ${danyRulesHtml(false)}`;
+    <div class="danyTurn"><span class="whoChip"><span class="whoLabel">АКТИВНЫЙ</span><b>${esc(active.name)}</b></span><span class="whoArrow">→</span><span class="whoChip whoJudge"><span class="whoLabel">РЕШАЮЩИЙ</span><b>${esc(judge.name)}</b></span></div>
+    <section class="card turnPanel danyPanel ${state.phase}">${stage}</section>
+    ${danyRulesHtml(false)}
+  </div>`;
 }
 function renderGame(){
   const atStart = state.players.filter(p=>p.pos===0).map(p=>esc(p.name)).join(', ');
-  app.innerHTML = `<div class="gameTop"><div>Комната <span class="codeSmall">${esc(state.code)}</span></div><button class="btn ghost small" data-act="copy">📋 скопировать ссылку</button> <button class="btn ghost small" data-act="leave">Выйти</button></div>
-  <div class="boardTop">${atStart ? 'Старт: ' + atStart : ''}</div>
-  <div class="board">${boardCellsHtml()}</div>
-  <div class="playersRow">${playersHtml()}</div>
-  <section class="card turnPanel">${turnHtml()}</section>
-  ${rulesHtml(false)}`;
+  const curName = state.phase === 'ended' ? '' : (state.players[state.turn]?.name || '');
+  app.innerHTML = `<div class="screen colorScreen">
+    <header class="gameTop"><div class="gameTopBrand"><span class="gameTopDie">🎨</span><div><div class="eyebrow">КОМНАТА ${esc(state.code)}</div><div class="gameTopName">Цветная</div></div></div><div class="roomActions"><button class="btn ghost small" data-act="copy">📋 Ссылка</button><button class="btn ghost small" data-act="leave">Выйти</button></div></header>
+    <div class="gameMetaBar"><span class="metaPill">🎯 Финиш — клетка ${state.finish || 25}</span><span class="metaPill">${state.phase==='ended' ? 'Партия завершена' : 'Ходит: ' + esc(curName)}</span>${atStart ? '<span class="metaPill">На старте: ' + atStart + '</span>' : ''}</div>
+    <div class="playersRow">${playersHtml()}</div>
+    <div class="gameLayout">
+      <section class="boardCol"><div class="board">${boardCellsHtml()}</div><p class="boardCaption">Спираль ведёт от СТАРТА к ФИНИШУ в центре. Цвет клетки = способ объяснения.</p></section>
+      <section class="playCol"><div class="card turnPanel">${turnHtml()}</div></section>
+    </div>
+    ${rulesHtml(false)}
+  </div>`;
   afterRender();
 }
-
 function afterRender(){
   updateTimer();
   if (state.phase === 'explain' && state.pending && state.pending.color === 'blue') {
@@ -429,10 +515,10 @@ function updateTimer(){
   if (state.phase !== 'explain' || !state.pending) return;
   const left = Math.max(0, (state.pending.deadline - Date.now()) / 1000);
   el.textContent = String(Math.ceil(left));
-  const bar = document.getElementById('timerBar');
-  if (bar) bar.style.width = Math.max(0, Math.min(100, (left / 90) * 100)) + '%';
+  const pct = Math.max(0, Math.min(100, (left / 90) * 100));
+  const bar = document.getElementById('timerBar'); if (bar) bar.style.width = pct + '%';
+  const ring = document.getElementById('timerRing'); if (ring) { ring.style.setProperty('--left', String(pct)); ring.classList.toggle('danger', left <= 15); }
 }
-
 async function copyLink(){
   const link = location.origin + location.pathname + '?room=' + encodeURIComponent(session.code);
   try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); } catch { window.prompt('Скопируй ссылку:', link); }
@@ -441,10 +527,12 @@ async function copyLink(){
 function rollDiceAnimated(){
   if (diceAnimating) return; diceAnimating = true;
   const ov = document.createElement('div'); ov.className = 'diceOverlay';
-  const d = document.createElement('div'); d.className = 'dieBig'; d.textContent = '⚄'; ov.appendChild(d); document.body.appendChild(ov);
-  const faces = ['⚀','⚁','⚂','⚃','⚄','⚅']; let n = Math.floor(Math.random()*6);
-  const iv = setInterval(()=>{ n=(n+1)%6; d.textContent=faces[n]; }, 70);
-  setTimeout(()=>{ clearInterval(iv); ov.remove(); diceAnimating=false; doAction('roll'); }, 850);
+  const wrap = document.createElement('div'); wrap.className = 'diceSlam';
+  wrap.innerHTML = '<div class="diceCaption">Бросаем кубик…</div><div class="dieBig">' + dieFaceHtml(5) + '</div>';
+  ov.appendChild(wrap); document.body.appendChild(ov);
+  let n = 1 + Math.floor(Math.random()*6);
+  const d = wrap.querySelector('.dieBig'); const iv = setInterval(()=>{ n = n % 6 + 1; d.innerHTML = dieFaceHtml(n); }, 70);
+  setTimeout(()=>{ clearInterval(iv); ov.remove(); diceAnimating = false; doAction('roll'); }, 900);
 }
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('[data-act]'); if (!t) return;
